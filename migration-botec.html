@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203h">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203h">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203i">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203i">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
@@ -19,19 +19,32 @@
   .preset-row .reset-btn{width:auto;min-height:0;height:22px;border:0;background:transparent;color:var(--cgd-teal);font:inherit;font-size:11.2px;font-weight:600;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   .preset-row .reset-btn:disabled{color:var(--cgd-teal-gray);text-decoration:none;cursor:default}
   .preset-row .reset-btn:focus-visible{outline:2px solid var(--cgd-teal);outline-offset:1px}
-  .groups{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-  .pgroup{border:0;border-top:1px solid var(--border);margin:0;padding:6px 0 0;min-width:0}
-  .pgroup legend{padding:0;color:var(--cgd-teal);font-size:12px;font-weight:700;margin-bottom:2px}
+  .groups{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .pgroup{border:0;border-top:1px solid var(--border);margin:0;padding:4px 0 0;min-width:0}
+  .pgroup legend{padding:0 6px 0 0;color:var(--cgd-teal);font-size:11.6px;font-weight:700;margin-bottom:0}
   /* Sliders are listed column by column (top, then the one under it), so each column's
      pair stays together: three columns of two on wide screens, the pairs as rows of two
      below 760px, and one list on phones. */
-  .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:4px 16px}
+  .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:3px 18px}
   .slider{min-width:0}
   .slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-  .slider-head label{margin:0;font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2;cursor:default}
-  .slider-head output{font-size:11.6px;font-weight:700;color:var(--cgd-teal);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .slider input[type="range"]{width:100%;margin:2px 0 0;height:22px}
-  .readout{grid-column:1/-1;grid-row:3;display:flex;flex-direction:row;align-items:baseline;gap:8px;border-left:3px solid var(--cgd-gold);padding:3px 0 3px 8px;margin-top:4px;min-width:0}
+  .slider-head label{margin:0;font-size:11px;font-weight:500;color:var(--cgd-dark-gray);line-height:1.2;cursor:default}
+  .slider-head output{font-size:11.2px;font-weight:700;color:var(--cgd-teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* Slim sliders (a deliberate departure from the sister figures, which use the native
+     control): 2px track filled to the thumb via --fill, 12px thumb, 16px hit height. */
+  .slider input[type="range"]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;margin:0;padding:0;background:transparent;cursor:pointer;--fill:50%}
+  .slider input[type="range"]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,var(--cgd-teal) 0 var(--fill),#D3DDE0 var(--fill) 100%)}
+  .slider input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:var(--cgd-teal);border:2px solid #fff;box-shadow:0 0 0 1px var(--cgd-teal)}
+  .slider input[type="range"]::-moz-range-track{height:2px;border-radius:2px;background:#D3DDE0}
+  .slider input[type="range"]::-moz-range-progress{height:2px;border-radius:2px;background:var(--cgd-teal)}
+  .slider input[type="range"]::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:var(--cgd-teal);border:2px solid #fff;box-shadow:0 0 0 1px var(--cgd-teal)}
+  .slider input[type="range"]:focus{outline:none}
+  .slider input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--cgd-teal),0 0 0 4px rgba(11,76,91,.2)}
+  .slider input[type="range"]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 1px var(--cgd-teal),0 0 0 4px rgba(11,76,91,.2)}
+  .slider input[type="range"]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+
+  .readout{grid-column:1/-1;grid-row:3;display:flex;flex-direction:row;align-items:baseline;gap:8px;border-left:3px solid var(--cgd-gold);padding:2px 0 2px 8px;margin-top:3px;min-width:0}
   .readout span{font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2}
   .readout b{font-size:14px;color:var(--cgd-teal);font-variant-numeric:tabular-nums}
 
@@ -71,8 +84,12 @@
     .preset-row .unit-group{flex:1 1 100%}
     .unit-group .segmented{display:flex;width:100%}
     .unit-group .segmented button{flex:1 1 0}
+    /* Two columns hold down to 340px: half the rows of a single list. */
+    .sliders{gap:4px 14px}
+    .slider input[type="range"]{height:20px}   /* a little more to grab on touch */
+  }
+  @media (max-width:340px){
     .sliders{grid-template-columns:minmax(0,1fr)}
-    .readout{padding-top:4px;padding-bottom:4px}
   }
 </style>
 </head>
@@ -123,9 +140,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261203h"></script>
-<script src="shared/chart-core.js?v=20261203h"></script>
-<script src="data/presets.js?v=20261203h"></script>
+<script src="shared/dom.js?v=20261203i"></script>
+<script src="shared/chart-core.js?v=20261203i"></script>
+<script src="data/presets.js?v=20261203i"></script>
 <script>
 (() => {
   'use strict';
@@ -152,7 +169,6 @@
     return '$' + (s < 10 ? s.toString() : nf0.format(s));
   };
   const pct = v => Math.round(v * 100) + '%';
-  const cents = v => v >= 1 ? '$1' : Math.round(v * 100) + '¢';
   const count = v => nf0.format(v);
 
   /* ---- Model (pure): Coefficient Giving log-income units, undiscounted ---- */
@@ -166,7 +182,7 @@
     const perMigrant = (worker + family) * s.years;                  // $CG per additional migrant
     const added = s.flow * s.chance * s.credit * s.share;            // expected additional migrants credited
     // Repaid money funds further migrants on the same terms, so a share r recycled indefinitely
-    // stretches each dollar to 1 / (1 - r) dollars of programme: net cost = cost x (1 - r).
+    // stretches each dollar to 1 / (1 - r) dollars of program: net cost = cost x (1 - r).
     const costPer = s.cost * (1 - s.recycle) / added;               // US$ per additional migrant
     const sroi = perMigrant / costPer;                               // $CG per US$ (internal only)
     // Plain US$ measures for readers
@@ -210,8 +226,8 @@
       tip: 'Gross annual earnings in the destination (US$)' },
     { key: 'family', group: 'migrant', label: 'Family sharing remittances', scale: 'lin', min: 0, max: 10, step: 1, fmt: count,
       tip: 'Family members at home who share the money sent home equally' },
-    { key: 'ppp', group: 'migrant', label: 'Buying power of $1 abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: cents,
-      tip: 'Prices are higher abroad, so a dollar spent there buys less than at home. At 40¢, a dollar spent in the destination buys what 40 cents buys at home. Applies only to what the worker keeps; money sent home is spent at home prices' },
+    { key: 'ppp', group: 'migrant', label: 'Price level at home vs abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: pct,
+      tip: 'Prices at home as a share of prices abroad. At 40%, a dollar spent abroad buys what 40 cents buys at home. Applies only to what the worker keeps; money sent home is spent at home prices' },
     // The grant
     { key: 'cost', group: 'grant', label: 'Grant cost', scale: 'log', min: 10000, max: 100000000, fmt: usd,
       tip: 'Total philanthropic cost (US$). Loans or income-share agreements can be netted off here, or entered as cost repaid and reused if the money funds further migrants' },
@@ -222,7 +238,7 @@
     { key: 'share', group: 'grant', label: 'Share of credit', scale: 'lin', min: 0.05, max: 1, step: 0.01, fmt: pct,
       tip: 'Share of the result attributable to this funder rather than others working on the same change' },
     { key: 'flow', group: 'grant', label: 'Extra migrants a year if it works', scale: 'log', min: 1, max: 1000000, fmt: count,
-      tip: 'New migrants a year who would not otherwise have moved, if the grant succeeds. For a placement programme, the yearly intake' },
+      tip: 'New migrants a year who would not otherwise have moved, if the grant succeeds. For a placement program, the yearly intake' },
     { key: 'credit', group: 'grant', label: 'Years of intake credited', scale: 'lin', min: 1, max: 20, step: 1, fmt: count,
       tip: 'How many years of new arrivals the grant pays for or can claim. Each migrant counts once; how long they stay is set by Years abroad. One for a single cohort; Coefficient Giving’s default for policy and market-building is five' }
   ];
@@ -294,6 +310,8 @@
     Object.values(inputs).forEach(({ input, out, p }) => {
       const v = state[p.key];
       if (document.activeElement !== input) input.value = toPos(p, v);
+      const lo = Number(input.min), hi = Number(input.max);
+      input.style.setProperty('--fill', (100 * (Number(input.value) - lo) / (hi - lo)) + '%');
       out.textContent = p.fmt(v);
       input.setAttribute('aria-valuetext', p.fmt(v));
     });
@@ -476,7 +494,7 @@
   function renderNotes() {
     const link = k => element('a', { text: SOURCES[k][0], attributes: { href: SOURCES[k][1], target: '_blank', rel: 'noopener' } });
     document.getElementById('notes').replaceChildren(
-      'Source: CGD analysis following ', link('cgGuide'), ', drawing on programme models by ', link('tmo'),
+      'Source: CGD analysis following ', link('cgGuide'), ', drawing on program models by ', link('tmo'),
       ' and GiveWell, ', link('cgd'), ' and ', link('aim'), '. ',
       'Extra income is what migrants keep after remittances, adjusted for higher prices abroad, plus what they send home, over their years abroad. ',
       ...(state.unit === 'cg' ? [
@@ -485,7 +503,7 @@
         '“Good done” follows Coefficient Giving and GiveWell, expressing it as the cash transfer to people in extreme poverty that would do equivalent good; ',
         'a dollar of a migrant’s extra income therefore counts for less than a dollar of cash. Coefficient Giving’s ', link('cgBar'), ' is about $10 on this scale. '
       ]),
-      'Family members are assumed to share remittances equally. Money repaid and reused is assumed to fund further migrants on the same terms. Gains are not discounted, and exclude earnings after return and effects on destination economies.');
+      'Family members are assumed to share remittances equally. Money repaid and reused is assumed to fund further migrants on the same terms. Gains are not discounted, and exclude earnings after return and effects on destination economies. Scenarios are illustrative.');
   }
 
   let lastUnit = null;
@@ -510,6 +528,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261203h"></script>
+<script src="shared/cgd-embed.js?v=20261203i"></script>
 </body>
 </html>
