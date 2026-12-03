@@ -61,6 +61,10 @@ Inputs live in `data/presets.js`. Systems presets: the Global Workforce Fund BOT
 
 ## Settled design calls
 
+- Title "Labour migration can be philanthropically efficient"; tagline, panel subtitle wording ("breaks even with cash at less than … in costs per migrant and clears Coefficient Giving’s funding bar at up to …") and notes text set by the author, 3 Dec 2026. The notes no longer carry the "illustrative, not evaluations of any organisation" line (author's call).
+- Slider layout (author, 3 Dec 2026), three columns of two on wide screens. Migrant: Income at home / Earnings abroad; Share sent home / Family sharing remittances; Years abroad / Buying power of $1 abroad. Grant: Grant cost / Share of credit; Chance it works / Extra migrants a year; Cost repaid and reused / Years of intake credited. The DOM lists sliders column by column (`SLIDER_ORDER`, `grid-auto-flow: column`), so each pair stays together as a row of two below 760px and in sequence on phones.
+- The price-level input is labelled "Buying power of $1 abroad" and shown in cents (40¢ = a dollar spent abroad buys what 40 cents buys at home); it was "Value of a dollar abroad", shown as a percentage.
+
 - Values are not discounted, following Coefficient Giving's framework.
 - Family income per person is a fixed share of the worker's origin income per preset (`famRatio`), not a slider, to keep the control bank to 12 inputs.
 - The chart's axis is fixed at 10× to 100,000× (log); values outside show as `<10×` or `>100,000×` at the edge.

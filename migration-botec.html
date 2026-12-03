@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203g">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203g">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203h">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203h">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
@@ -22,13 +22,16 @@
   .groups{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   .pgroup{border:0;border-top:1px solid var(--border);margin:0;padding:6px 0 0;min-width:0}
   .pgroup legend{padding:0;color:var(--cgd-teal);font-size:12px;font-weight:700;margin-bottom:2px}
-  .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px}
+  /* Sliders are listed column by column (top, then the one under it), so each column's
+     pair stays together: three columns of two on wide screens, the pairs as rows of two
+     below 760px, and one list on phones. */
+  .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:4px 16px}
   .slider{min-width:0}
   .slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
   .slider-head label{margin:0;font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2;cursor:default}
   .slider-head output{font-size:11.6px;font-weight:700;color:var(--cgd-teal);font-variant-numeric:tabular-nums;white-space:nowrap}
   .slider input[type="range"]{width:100%;margin:2px 0 0;height:22px}
-  .readout{grid-column:1/-1;display:flex;flex-direction:row;align-items:baseline;gap:8px;border-left:3px solid var(--cgd-gold);padding:3px 0 3px 8px;margin-top:4px;min-width:0}
+  .readout{grid-column:1/-1;grid-row:3;display:flex;flex-direction:row;align-items:baseline;gap:8px;border-left:3px solid var(--cgd-gold);padding:3px 0 3px 8px;margin-top:4px;min-width:0}
   .readout span{font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2}
   .readout b{font-size:14px;color:var(--cgd-teal);font-variant-numeric:tabular-nums}
 
@@ -60,7 +63,8 @@
   #notes a{color:var(--cgd-teal);text-decoration:underline;text-underline-offset:1px}
 
   @media (max-width:760px){
-    .sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sliders{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row}
+    .readout{grid-row:auto}
   }
   @media (max-width:430px){
     .preset-row .control-group{flex:1 1 100%}
@@ -76,8 +80,8 @@
 <main id="vizRoot" class="viz-wrapper">
   <div class="header-row">
     <div class="title-block">
-      <h1 id="vizTitle">Funding the systems behind labour migration can clear philanthropy’s highest bars</h1>
-      <p class="viz-sub">How much good each dollar does under your assumptions, compared with simply giving cash</p>
+      <h1 id="vizTitle">Labour migration can be philanthropically efficient</h1>
+      <p class="viz-sub">Calculate how much good each dollar invested in international mobility does under different assumptions, versus cash transfers</p>
     </div>
     <button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-label="View fullscreen" data-tip="View fullscreen">
       <svg class="icon-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -119,9 +123,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261203g"></script>
-<script src="shared/chart-core.js?v=20261203g"></script>
-<script src="data/presets.js?v=20261203g"></script>
+<script src="shared/dom.js?v=20261203h"></script>
+<script src="shared/chart-core.js?v=20261203h"></script>
+<script src="data/presets.js?v=20261203h"></script>
 <script>
 (() => {
   'use strict';
@@ -148,6 +152,7 @@
     return '$' + (s < 10 ? s.toString() : nf0.format(s));
   };
   const pct = v => Math.round(v * 100) + '%';
+  const cents = v => v >= 1 ? '$1' : Math.round(v * 100) + '¢';
   const count = v => nf0.format(v);
 
   /* ---- Model (pure): Coefficient Giving log-income units, undiscounted ---- */
@@ -193,31 +198,38 @@
 
   /* ---- Parameters and slider scales ---- */
   const PARAMS = [
+    // Listed as they read across the wide layout; SLIDER_ORDER below sets the DOM order.
+    // One additional migrant
     { key: 'origin', group: 'migrant', label: 'Income at home', scale: 'log', min: 300, max: 20000, fmt: usd,
       tip: 'What the worker would earn a year without migrating (US$, market exchange rates)' },
-    { key: 'wage', group: 'migrant', label: 'Earnings abroad', scale: 'log', min: 3000, max: 150000, fmt: usd,
-      tip: 'Gross annual earnings in the destination (US$)' },
-    { key: 'ppp', group: 'migrant', label: 'Value of a dollar abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: pct,
-      tip: 'Prices are higher abroad, so a dollar spent there buys less than a dollar spent at home. At 40%, a dollar spent in the destination buys what 40 cents buys at home. Applies only to what the worker keeps; money sent home is spent at home prices' },
     { key: 'remit', group: 'migrant', label: 'Share sent home', scale: 'lin', min: 0, max: 0.85, step: 0.01, fmt: pct,
       tip: 'Share of gross earnings sent to family at home' },
     { key: 'years', group: 'migrant', label: 'Years abroad', scale: 'lin', min: 1, max: 40, step: 1, fmt: count,
       tip: 'Expected years earning in the destination; gains after return are not counted' },
+    { key: 'wage', group: 'migrant', label: 'Earnings abroad', scale: 'log', min: 3000, max: 150000, fmt: usd,
+      tip: 'Gross annual earnings in the destination (US$)' },
     { key: 'family', group: 'migrant', label: 'Family sharing remittances', scale: 'lin', min: 0, max: 10, step: 1, fmt: count,
       tip: 'Family members at home who share the money sent home equally' },
+    { key: 'ppp', group: 'migrant', label: 'Buying power of $1 abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: cents,
+      tip: 'Prices are higher abroad, so a dollar spent there buys less than at home. At 40¢, a dollar spent in the destination buys what 40 cents buys at home. Applies only to what the worker keeps; money sent home is spent at home prices' },
+    // The grant
     { key: 'cost', group: 'grant', label: 'Grant cost', scale: 'log', min: 10000, max: 100000000, fmt: usd,
-      tip: 'Total philanthropic cost (US$). Loans or income-share agreements can be netted off here, or entered below if the money is reused' },
+      tip: 'Total philanthropic cost (US$). Loans or income-share agreements can be netted off here, or entered as cost repaid and reused if the money funds further migrants' },
+    { key: 'chance', group: 'grant', label: 'Chance it works', scale: 'lin', min: 0.01, max: 1, step: 0.01, fmt: pct,
+      tip: 'Probability the grant achieves the extra migration below' },
     { key: 'recycle', group: 'grant', label: 'Cost repaid and reused', scale: 'lin', min: 0, max: 0.9, step: 0.01, fmt: pct,
       tip: 'Share of the cost that migrants repay (for example through an income-share agreement) and that funds further migrants on the same terms. At 40%, each dollar ends up funding $1.67 of placements' },
+    { key: 'share', group: 'grant', label: 'Share of credit', scale: 'lin', min: 0.05, max: 1, step: 0.01, fmt: pct,
+      tip: 'Share of the result attributable to this funder rather than others working on the same change' },
     { key: 'flow', group: 'grant', label: 'Extra migrants a year if it works', scale: 'log', min: 1, max: 1000000, fmt: count,
       tip: 'New migrants a year who would not otherwise have moved, if the grant succeeds. For a placement programme, the yearly intake' },
-    { key: 'chance', group: 'grant', label: 'Chance it works', scale: 'lin', min: 0.01, max: 1, step: 0.01, fmt: pct,
-      tip: 'Probability the grant achieves that extra migration' },
     { key: 'credit', group: 'grant', label: 'Years of intake credited', scale: 'lin', min: 1, max: 20, step: 1, fmt: count,
-      tip: 'How many years of new arrivals the grant pays for or can claim. Each migrant counts once; how long they stay is set by Years abroad. One for a single cohort; Coefficient Giving’s default for policy and market-building is five' },
-    { key: 'share', group: 'grant', label: 'Share of credit', scale: 'lin', min: 0.05, max: 1, step: 0.01, fmt: pct,
-      tip: 'Share of the result attributable to this funder rather than others working on the same change' }
+      tip: 'How many years of new arrivals the grant pays for or can claim. Each migrant counts once; how long they stay is set by Years abroad. One for a single cohort; Coefficient Giving’s default for policy and market-building is five' }
   ];
+  // DOM order is column by column (see .sliders): each pair is [top, under it].
+  const SLIDER_ORDER = ['origin', 'wage', 'remit', 'family', 'years', 'ppp',
+                        'cost', 'share', 'chance', 'flow', 'recycle', 'credit'];
+  PARAMS.sort((a, b) => SLIDER_ORDER.indexOf(a.key) - SLIDER_ORDER.indexOf(b.key));
   const STEPS = 1000;
   const toPos = (p, v) => p.scale === 'log'
     ? Math.round(STEPS * Math.log(v / p.min) / Math.log(p.max / p.min))
@@ -442,21 +454,21 @@
       const v = r.sroi >= D.barX ? 'above Coefficient Giving’s bar'
         : r.sroi >= D.cashX ? 'better than cash but below Coefficient Giving’s bar' : 'below cash transfers';
       title.textContent = `Your scenario returns about ${times(r.sroi)}, ${v}`;
-      sub.textContent = `One additional migrant is worth ${cg(r.perMigrant)}. The grant adds one for every ${usdOut(r.costPer)}; ` +
-        `it beats cash (about ${(Math.round(D.cashX) + "×")}) at up to ${usdOut(r.cashBreakEven)} per migrant and clears the ${times(D.barX)} bar at up to ${usdOut(r.breakEven)}.`;
+      sub.textContent = `One additional migrant is worth ${cg(r.perMigrant)}. The grant adds one migrant for every ${usdOut(r.costPer)}; ` +
+        `it breaks even with cash (about ${Math.round(D.cashX)}×) at less than ${usdOut(r.cashBreakEven)} in costs per migrant and clears Coefficient Giving’s funding bar (${times(D.barX)}) at up to ${usdOut(r.breakEven)}.`;
       return;
     }
     const verdict = r.sroi >= D.barX ? 'clearing Coefficient Giving’s bar'
       : r.sroi >= D.cashX ? 'better than cash but below Coefficient Giving’s bar' : 'less than giving cash';
     title.textContent = `Each $1 does as much good as about ${perDollar(r.cash)} given in cash, ${verdict}`;
     sub.textContent = `Each $1 adds about ${perDollar(r.incomePerDollar)} to the incomes of migrants and their families. ` +
-      `The grant adds one migrant for every ${usdOut(r.costPer)}; it beats cash at up to ${usdOut(r.cashBreakEven)} per migrant and clears the bar at up to ${usdOut(r.breakEven)}.`;
+      `The grant adds one migrant for every ${usdOut(r.costPer)}; it breaks even with cash at less than ${usdOut(r.cashBreakEven)} in costs per migrant and clears Coefficient Giving’s funding bar at up to ${usdOut(r.breakEven)}.`;
   }
 
   /* ---- Notes: one paragraph, source first ---- */
   const SOURCES = {
     cgGuide: ['Coefficient Giving’s BOTEC guide', 'https://coefficientgiving.org/research/guide-to-back-of-the-envelope-calculations-for-global-health-and-wellbeing/'],
-    cgBar: ['bar', 'https://coefficientgiving.org/research/cost-effectiveness/'],
+    cgBar: ['funding bar', 'https://coefficientgiving.org/research/cost-effectiveness/'],
     tmo: ['The Migration Opportunity', 'https://migrationopportunity.substack.com/p/estimating-social-return-on-investment'],
     cgd: ['CGD (2025)', 'https://www.cgdev.org/blog/distributing-winning-lottery-tickets-circular-migration-programmes-should-target-climate'],
     aim: ['AIM (2024)', 'https://forum.effectivealtruism.org/posts/kbu4BsQFgdm8CNpa3/facilitating-international-labor-migration-via-a-digital']
@@ -464,17 +476,16 @@
   function renderNotes() {
     const link = k => element('a', { text: SOURCES[k][0], attributes: { href: SOURCES[k][1], target: '_blank', rel: 'noopener' } });
     document.getElementById('notes').replaceChildren(
-      'Source: CGD analysis following ', link('cgGuide'), ', with inputs from programme models by ', link('tmo'),
+      'Source: CGD analysis following ', link('cgGuide'), ', drawing on programme models by ', link('tmo'),
       ' and GiveWell, ', link('cgd'), ' and ', link('aim'), '. ',
       'Extra income is what migrants keep after remittances, adjusted for higher prices abroad, plus what they send home, over their years abroad. ',
       ...(state.unit === 'cg' ? [
-        'Coefficient Giving dollars value a rise in income at $CG 50,000 × ln(new income ÷ old income) per person per year, so a 10% rise counts the same for anyone; giving cash is about 105× (GiveWell: about $330 doubles a very poor person’s income for a year) and their funding ', link('cgBar'), ' is about 1,000×. '
+        'Coefficient Giving dollars value a rise in income at $CG 50,000 × ln(new income ÷ old income) per person per year, so a 10% rise counts the same for anyone; giving cash is about 105× (GiveWell: about $330 doubles a very poor person’s income for a year). Coefficient Giving’s ', link('cgBar'), ' is about 1,000×. '
       ] : [
-        '“Good done” values that income the way Coefficient Giving and GiveWell do, so a 10% rise counts the same for anyone, and expresses it as the cash transfer to people in extreme poverty that would do as much good (GiveWell puts the cost of doubling one such person’s income for a year at about $330); ',
-        'a dollar of a migrant’s extra income therefore counts for less than a dollar of cash. Coefficient Giving’s funding ', link('cgBar'), ' is about $10 on this scale. '
+        '“Good done” follows Coefficient Giving and GiveWell, expressing it as the cash transfer to people in extreme poverty that would do equivalent good; ',
+        'a dollar of a migrant’s extra income therefore counts for less than a dollar of cash. Coefficient Giving’s ', link('cgBar'), ' is about $10 on this scale. '
       ]),
-      'Family members share remittances equally. Money repaid and reused is assumed to fund further migrants on the same terms. Gains are not discounted and exclude earnings after return and effects on destination economies. ',
-      'Scenarios are illustrative and are not evaluations of any organisation.');
+      'Family members are assumed to share remittances equally. Money repaid and reused is assumed to fund further migrants on the same terms. Gains are not discounted, and exclude earnings after return and effects on destination economies.');
   }
 
   let lastUnit = null;
@@ -499,6 +510,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261203g"></script>
+<script src="shared/cgd-embed.js?v=20261203h"></script>
 </body>
 </html>
