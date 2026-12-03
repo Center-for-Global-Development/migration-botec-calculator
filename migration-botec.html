@@ -4,16 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203i">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203i">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203j">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203j">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
-  .preset-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;margin-bottom:8px}
-  .preset-row .control-group{flex:0 1 340px;min-width:0}
-  .preset-row .unit-group{flex:0 0 auto}
+  /* Scenario menu and units toggle share one row down to phone width: the menu shrinks
+     (up to 340px wide) and the toggle switches to short labels when space is tight. */
+  .preset-row{display:flex;flex-wrap:nowrap;gap:8px 16px;align-items:flex-end;margin-bottom:8px}
+  .preset-row .control-group{flex:1 1 340px;max-width:340px;min-width:0}
+  .preset-row .unit-group{flex:0 0 auto;max-width:none}
   .unit-group .control-label{line-height:22px;margin-bottom:4px}
   .unit-group .segmented button{height:32px;font-size:11.6px;padding:0 10px;white-space:nowrap}
+  .unit-group .short{display:none}
+  @media (max-width:640px){
+    .unit-group .long{display:none}
+    .unit-group .short{display:inline}
+  }
   .preset-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
   .preset-head label{margin:0}
   .preset-row .reset-btn{width:auto;min-height:0;height:22px;border:0;background:transparent;color:var(--cgd-teal);font:inherit;font-size:11.2px;font-weight:600;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -44,7 +51,9 @@
   .slider input[type="range"]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 1px var(--cgd-teal),0 0 0 4px rgba(11,76,91,.2)}
   .slider input[type="range"]:hover::-webkit-slider-thumb{transform:scale(1.15)}
 
-  .readout{grid-column:1/-1;grid-row:3;display:flex;flex-direction:row;align-items:baseline;gap:8px;border-left:3px solid var(--cgd-gold);padding:2px 0 2px 8px;margin-top:3px;min-width:0}
+  /* The readout sits on the right of "The grant" heading line, saving a row. */
+  .pgroup{position:relative}
+  .readout{position:absolute;top:-21px;right:0;display:flex;flex-direction:row;align-items:baseline;gap:6px;border-left:3px solid var(--cgd-gold);padding:1px 0 1px 7px;background:#F8FAFB;box-shadow:-8px 0 0 #F8FAFB;min-width:0;white-space:nowrap}
   .readout span{font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2}
   .readout b{font-size:14px;color:var(--cgd-teal);font-variant-numeric:tabular-nums}
 
@@ -77,12 +86,15 @@
 
   @media (max-width:760px){
     .sliders{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row}
-    .readout{grid-row:auto}
   }
   @media (max-width:430px){
-    .preset-row .control-group{flex:1 1 100%}
-    .preset-row .unit-group{flex:1 1 100%}
-    .unit-group .segmented{display:flex;width:100%}
+    /* Phones: the menu needs the full width for its option text, so the toggle takes
+       the next row, with its label beside it rather than above. */
+    .preset-row{flex-wrap:wrap}
+    .preset-row .control-group{flex:1 1 100%;max-width:none}
+    .preset-row .unit-group{flex:1 1 100%;display:flex;align-items:center;gap:10px}
+    .unit-group .control-label{margin:0;white-space:nowrap;flex:0 0 auto}
+    .unit-group .segmented{display:flex;flex:1 1 auto}
     .unit-group .segmented button{flex:1 1 0}
     /* Two columns hold down to 340px: half the rows of a single list. */
     .sliders{gap:4px 14px}
@@ -118,8 +130,8 @@
       <div class="control-group unit-group">
         <div class="control-label" id="unitLabel">Show results in</div>
         <div class="segmented" id="unitToggle" role="group" aria-labelledby="unitLabel">
-          <button type="button" data-unit="usd" aria-pressed="true" data-tip="Dollars of cash transfers that would do as much good, and extra income">US dollars</button>
-          <button type="button" data-unit="cg" aria-pressed="false" data-tip="Coefficient Giving’s units: $CG 1 is the value of $1 to someone earning $50,000 a year">Coefficient Giving $</button>
+          <button type="button" data-unit="usd" aria-pressed="true" data-tip="US dollars: cash transfers that would do as much good, and extra income" aria-label="US dollars"><span class="long">US dollars</span><span class="short">US$</span></button>
+          <button type="button" data-unit="cg" aria-pressed="false" data-tip="Coefficient Giving’s units: $CG 1 is the value of $1 to someone earning $50,000 a year" aria-label="Coefficient Giving dollars"><span class="long">Coefficient Giving $</span><span class="short">$CG</span></button>
         </div>
       </div>
     </div>
@@ -140,9 +152,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261203i"></script>
-<script src="shared/chart-core.js?v=20261203i"></script>
-<script src="data/presets.js?v=20261203i"></script>
+<script src="shared/dom.js?v=20261203j"></script>
+<script src="shared/chart-core.js?v=20261203j"></script>
+<script src="data/presets.js?v=20261203j"></script>
 <script>
 (() => {
   'use strict';
@@ -528,6 +540,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261203i"></script>
+<script src="shared/cgd-embed.js?v=20261203j"></script>
 </body>
 </html>
