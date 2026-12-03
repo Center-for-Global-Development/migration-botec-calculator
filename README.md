@@ -1,0 +1,67 @@
+# Migration BOTEC calculator
+
+Interactive for the CGD blog "What AI Philanthropy Should Fund to Make Labor Mobility Work at Scale" (Dempster and Wendle). One figure: `migration-botec.html`.
+
+**Question.** How much good does a philanthropic dollar spent on migration pathways do, and does it beat giving cash and Coefficient Giving's bar?
+
+**Default state.** Preset "Industry infrastructure" (systems grant), shown in US dollars: each $1 does as much good as about $38 given in cash and adds about $310 to migrants' and families' incomes.
+
+**Display units (settled 3 Dec 2026).** A "Show results in" toggle switches between:
+- *US dollars* (default, for readers new to Coefficient Giving's framework). Chart axis: good done per $1, as the GiveDirectly cash transfer that would do as much good ($CG value ÷ ~105), fixed at $0.10–$1,000. Coefficient Giving's 1,000× bar is about $9.50 on this scale. The panel also reports extra income per $1: price-adjusted kept earnings minus home income, plus remittances, over years abroad.
+- *Coefficient Giving $*: the same model in $CG per US$ (10× to 100,000×), with cash at 105× and the bar at 1,000×.
+The unit persists across preset changes and Reset. Each unit has its own fixed axis.
+
+## Model
+
+All in `calc()` (pure function, exposed as `window.MIGRATION_BOTEC_CALC` for QA):
+
+- Worker, per year: `50,000 × ln(wage × (1 − remit) × ppp ÷ origin)`
+- Family, per year: `family × 50,000 × ln(1 + (remit × wage ÷ family) ÷ (origin × famRatio))`
+- Value per additional migrant = (worker + family) × years abroad. Undiscounted; excludes post-return earnings and destination effects.
+- Additional migrants credited = flow × chance × years credited × share of credit
+- Cost per additional migrant = grant cost × (1 − share repaid and reused) ÷ additional migrants credited. Repaid money is assumed to fund further migrants on the same terms indefinitely, so each dollar funds 1 ÷ (1 − r) dollars of programme.
+- Return (×) = value per migrant ÷ cost per additional migrant
+- Cash = 50,000 × ln 2 ÷ 330 ≈ 105×; bar = 1,000× (Coefficient Giving cost-effectiveness page, checked 3 Dec 2026)
+- AIM information platform: US$26–78 per DALY-equivalent at $CG 100,000 per DALY = 1,282–3,846×
+
+Outputs are shown to two significant figures. Slider moves on log scales also snap to two significant figures; preset values are kept exactly.
+
+## Hand-checked benchmarks (Python, matched in the browser)
+
+| Preset | Value per migrant ($CG) | Cost per additional migrant | Return ($CG per $) | Good done per $1, as cash | Extra income per migrant | Extra income per $1 |
+|---|---|---|---|---|---|---|
+| Industry infrastructure | 2,114,066 | $536 | 3,946× | $37.6 | $165,200 | $308 |
+| Visa policy advocacy | 2,509,728 | $406 | 6,178× | $58.8 | $219,100 | $539 |
+| Seasonal work, Kenya–UK | 1,442,246 | $667 | 2,163× | $20.6 | $49,788 | $75 |
+| Nurses, Kenya–Germany | 3,564,936 | $1,953 | 1,825× | $17.4 | $335,140 | $172 |
+| Skilled refugees, Uganda–UK | 5,907,455 | $3,480 | 1,698× | $16.2 | $645,830 | $186 |
+| Single student, Uganda–Germany | 13,167,088 | $24,324 | 541× | $5.2 | $821,752 | $34 |
+
+Rechecked 3 Dec 2026 after the third review round (Python, matched in the browser).
+
+Cross-check: with GWF inputs (family income $1,250) the worker+family value is $CG 2.12m, within 2% of the $CG 2.09m in the Global Workforce Fund BOTEC's Single Worker Impact tab excluding post-return income (the GWF uses 13.85 expected years and deducts a $360 ISA repayment).
+
+## Preset sources
+
+Inputs live in `data/presets.js`. Systems presets: the Global Workforce Fund BOTEC (The Migration Opportunity), "market infrastructure" and "policy change" pillars, with the fund's 0.8 overlap adjustment folded into share of credit. Policy: GWF values a single win at 100,000 workers a year, with five coalitions each at 5%; shown as 100,000 a year at a 20% chance (reviewer, 3 Dec 2026; GWF's own figures imply about 25,000 a year expected). Destination wage raised to $35,000 for visa routes in the US and UK (reviewer request). Nurses: TMF Velocity SROI, $366k first-cohort grant plus the model's $1.1m follow-on funding to break-even, 100 placed in year 1 growing 20% a year (about 750 over five years of intake). Skilled refugees: TBB UK pathway CEA (net philanthropic cost after loan recovery, so each further cohort costs about the same again; one cohort shown); price ratio 0.42 (Uganda and UK price levels, World Bank). Single student: GiveWell's Malengo BOTEC (Fall 2025, Malengo best guess; job-in-Germany rate as chance of success). Cost repaid and reused 40%: GiveWell's January 2024 best guess expects 0.73 future scholars funded per student, about 0.39 after discounting the next cohort (10 years later) at 6.5% a year; Malengo's Fall 2025 estimate is 1.5 (about 1 discounted), which would make the programme self-funding, so the slider stops at 90%. Seasonal: reviewer figures, about £16,000 gross a season ($21,300 at $1.33/£) with 70% (£11,300) sent home; $1m grant (reviewer, 3 Dec 2026) for 3,000 extra placements a year; 50% chance blends direct recruitment (high) and research or policy effort (lower); price ratio 0.40 (Kenya and UK price levels); third-decile Kenyan income. Several of these models are unpublished; the notes name only public sources.
+
+## Settled design calls
+
+- Values are not discounted, following Coefficient Giving's framework.
+- Family income per person is a fixed share of the worker's origin income per preset (`famRatio`), not a slider, to keep the control bank to 12 inputs.
+- The chart's axis is fixed at 10× to 100,000× (log); values outside show as `<10×` or `>100,000×` at the edge.
+- Reference rows show each preset at its own default inputs; only "Your scenario" moves.
+- "Years of intake credited" counts years of new arrivals, not years abroad: each migrant is counted once, and their time abroad is in "Years abroad". Raising it only lowers cost per migrant when the grant cost is a fixed sum (systems grants, the nurse programme's set-up and follow-on funding); for per-person costs, more cohorts cost proportionally more.
+- "Cost repaid and reused" (0–90%) handles income-share agreements and recycled loans. TBB's cost is already net of loan repayment, so it stays at 0 there.
+- Share sent home runs to 85%, the upper end seen in seasonal schemes.
+- Value labels for off-scale or right-edge dots flip to the left of the dot (the label is now measured after it is attached to the page).
+
+## Verification (3 Dec 2026)
+
+Rendered in the Claude desktop browser pane at 320, 360, 390, 700 and 1200px: control-overflow audit clean, no SVG text clipped or overlapping, no page overflow, select at 16px on phones with option text fitting, no console errors. Exercised: preset change, slider moves, reset (disabled when pristine), a no-gain state, an off-scale state, tooltip on pointer, Escape. After the US$ switch and units toggle: re-audited at 320 and 700px in both units (clean), unit persists across preset change, notes switch with the unit. After the repayments input (third round): audits clean at 320, 700 and 1200px; Reset restores the student preset's 40%. **Not yet run:** `qa/verify.mjs` (Node not installed on this machine), a check with Sofia Pro loaded, and the production-parent resize/origin test.
+
+## Local preview
+
+```
+python -m http.server 8765 --directory .
+```

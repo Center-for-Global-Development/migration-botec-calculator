@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en" data-cgd-interactive-name="migration-botec-calculator">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Social return on migration pathways</title>
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203g">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203g">
+<style>
+  /* Control bank: preset row, then two parameter groups. */
+  #controls{display:block;padding:9px 10px 10px}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;margin-bottom:8px}
+  .preset-row .control-group{flex:0 1 340px;min-width:0}
+  .preset-row .unit-group{flex:0 0 auto}
+  .unit-group .control-label{line-height:22px;margin-bottom:4px}
+  .unit-group .segmented button{height:32px;font-size:11.6px;padding:0 10px;white-space:nowrap}
+  .preset-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+  .preset-head label{margin:0}
+  .preset-row .reset-btn{width:auto;min-height:0;height:22px;border:0;background:transparent;color:var(--cgd-teal);font:inherit;font-size:11.2px;font-weight:600;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .preset-row .reset-btn:disabled{color:var(--cgd-teal-gray);text-decoration:none;cursor:default}
+  .preset-row .reset-btn:focus-visible{outline:2px solid var(--cgd-teal);outline-offset:1px}
+  .groups{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .pgroup{border:0;border-top:1px solid var(--border);margin:0;padding:6px 0 0;min-width:0}
+  .pgroup legend{padding:0;color:var(--cgd-teal);font-size:12px;font-weight:700;margin-bottom:2px}
+  .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px}
+  .slider{min-width:0}
+  .slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .slider-head label{margin:0;font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2;cursor:default}
+  .slider-head output{font-size:11.6px;font-weight:700;color:var(--cgd-teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .slider input[type="range"]{width:100%;margin:2px 0 0;height:22px}
+  .readout{grid-column:1/-1;display:flex;flex-direction:row;align-items:baseline;gap:8px;border-left:3px solid var(--cgd-gold);padding:3px 0 3px 8px;margin-top:4px;min-width:0}
+  .readout span{font-size:11.2px;font-weight:600;color:var(--cgd-dark-gray);line-height:1.2}
+  .readout b{font-size:14px;color:var(--cgd-teal);font-variant-numeric:tabular-nums}
+
+  .panel-header{grid-template-columns:minmax(0,1fr);gap:2px}
+  .panel-title{white-space:normal}
+  .panel-sub{margin:0;color:var(--cgd-dark-gray);font-size:11.6px;line-height:1.35}
+  .chart{width:100%}
+
+  .above{fill:#FFF6E3}
+  .ref-line{stroke:var(--cgd-teal-black);stroke-width:1.2;stroke-dasharray:4 3}
+  .ref-label{fill:var(--cgd-teal-black);font-size:10.5px;font-weight:600}
+  .row-sep{stroke:var(--border);stroke-width:1}
+  .row-label{fill:var(--cgd-teal-black);font-size:11px}
+  .row-label.you{font-weight:700;fill:var(--cgd-teal)}
+  .dot{fill:var(--cgd-teal-gray);stroke:#fff;stroke-width:1.5}
+  .dot.current{fill:var(--cgd-light-teal)}
+  .dot.you{fill:var(--cgd-teal);stroke:#fff;stroke-width:2}
+  .stem{stroke:#D9E1E4;stroke-width:1}
+  .range-bar{fill:var(--cgd-light-blue);stroke:var(--cgd-blue);stroke-width:1}
+  .val{fill:var(--cgd-dark-gray);font-size:10.5px;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+  .val.you{fill:var(--cgd-teal);font-weight:700;font-size:11.5px}
+  .row .hit{fill:transparent}
+  .row.active .hit,.row:focus-visible .hit{fill:rgba(11,76,91,.05)}
+  .row:focus{outline:none}
+  .axis-title{fill:var(--cgd-dark-gray);font-size:10.5px;font-weight:400}
+  svg :focus{outline:none}
+
+  #notes{font-size:9.6px;line-height:1.3;margin-top:8px;padding-top:6px}
+  #notes a{color:var(--cgd-teal);text-decoration:underline;text-underline-offset:1px}
+
+  @media (max-width:760px){
+    .sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:430px){
+    .preset-row .control-group{flex:1 1 100%}
+    .preset-row .unit-group{flex:1 1 100%}
+    .unit-group .segmented{display:flex;width:100%}
+    .unit-group .segmented button{flex:1 1 0}
+    .sliders{grid-template-columns:minmax(0,1fr)}
+    .readout{padding-top:4px;padding-bottom:4px}
+  }
+</style>
+</head>
+<body>
+<main id="vizRoot" class="viz-wrapper">
+  <div class="header-row">
+    <div class="title-block">
+      <h1 id="vizTitle">Funding the systems behind labour migration can clear philanthropy’s highest bars</h1>
+      <p class="viz-sub">How much good each dollar does under your assumptions, compared with simply giving cash</p>
+    </div>
+    <button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-label="View fullscreen" data-tip="View fullscreen">
+      <svg class="icon-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon-compress" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="controls" id="controls" aria-label="Assumptions">
+    <div class="preset-row">
+      <div class="control-group">
+        <div class="preset-head">
+          <label for="presetSelect">Start from a scenario</label>
+          <button class="reset-btn" id="resetBtn" type="button" data-tip="Restore this scenario’s starting assumptions">Reset</button>
+        </div>
+        <select class="plain-select" id="presetSelect"></select>
+      </div>
+      <div class="control-group unit-group">
+        <div class="control-label" id="unitLabel">Show results in</div>
+        <div class="segmented" id="unitToggle" role="group" aria-labelledby="unitLabel">
+          <button type="button" data-unit="usd" aria-pressed="true" data-tip="Dollars of cash transfers that would do as much good, and extra income">US dollars</button>
+          <button type="button" data-unit="cg" aria-pressed="false" data-tip="Coefficient Giving’s units: $CG 1 is the value of $1 to someone earning $50,000 a year">Coefficient Giving $</button>
+        </div>
+      </div>
+    </div>
+    <div class="groups">
+      <fieldset class="pgroup"><legend>One additional migrant</legend><div class="sliders" id="migrantSliders"></div></fieldset>
+      <fieldset class="pgroup"><legend>The grant</legend><div class="sliders" id="grantSliders"></div></fieldset>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title" id="panelTitle"></h2>
+      <p class="panel-sub" id="panelSub" aria-live="polite"></p>
+    </div>
+    <div class="chart-area"><div class="chart" id="chart"></div></div>
+  </section>
+  <div class="notes" id="notes"></div>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</main>
+
+<script src="shared/dom.js?v=20261203g"></script>
+<script src="shared/chart-core.js?v=20261203g"></script>
+<script src="data/presets.js?v=20261203g"></script>
+<script>
+(() => {
+  'use strict';
+  const { element, svgEl } = window.CGDDom;
+  const { observeInlineSize, createSvg } = window.CGDCore;
+  const D = window.MIGRATION_BOTEC;
+  const PRESETS = Object.fromEntries(D.presets.map(p => [p.id, p]));
+  // Axis ranges per display unit live in UNITS; each is fixed so dots only move when the numbers do.
+
+  /* ---- Formatting: two significant figures for every model output (a BOTEC is not precise) ---- */
+  const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const sig2 = v => Number(Number(v).toPrecision(2));
+  const trim1 = v => (Math.round(v * 10) / 10).toString();
+  const usd = v => {
+    const a = Math.abs(v);
+    if (a >= 1e9) return '$' + trim1(a / 1e9) + 'bn';
+    if (a >= 1e6) return '$' + trim1(a / 1e6) + 'm';
+    return '$' + nf0.format(a);
+  };
+  const usdOut = v => usd(sig2(v));
+  // Per-dollar values: two significant figures, cents shown only below $10 ($0.42, $3.1, $38, $1,300).
+  const perDollar = v => {
+    const s = sig2(v);
+    return '$' + (s < 10 ? s.toString() : nf0.format(s));
+  };
+  const pct = v => Math.round(v * 100) + '%';
+  const count = v => nf0.format(v);
+
+  /* ---- Model (pure): Coefficient Giving log-income units, undiscounted ---- */
+  function calc(s) {
+    const R = D.refIncome;
+    const kept = s.wage * (1 - s.remit) * s.ppp;                    // what the worker keeps, in home prices
+    const worker = R * Math.log(kept / s.origin);                    // $CG a year
+    const famIncome = s.origin * s.famRatio;                         // per person, at home
+    const family = s.family > 0 && s.remit > 0
+      ? s.family * R * Math.log(1 + (s.remit * s.wage / s.family) / famIncome) : 0;
+    const perMigrant = (worker + family) * s.years;                  // $CG per additional migrant
+    const added = s.flow * s.chance * s.credit * s.share;            // expected additional migrants credited
+    // Repaid money funds further migrants on the same terms, so a share r recycled indefinitely
+    // stretches each dollar to 1 / (1 - r) dollars of programme: net cost = cost x (1 - r).
+    const costPer = s.cost * (1 - s.recycle) / added;               // US$ per additional migrant
+    const sroi = perMigrant / costPer;                               // $CG per US$ (internal only)
+    // Plain US$ measures for readers
+    const incomePerMigrant = ((kept - s.origin) + s.remit * s.wage) * s.years;   // extra income, home prices
+    const cashPerMigrant = perMigrant / D.cashX;                     // cash transfer that would do as much good
+    return { famIncome, perMigrant, added, costPer, sroi,
+             incomePerMigrant, incomePerDollar: incomePerMigrant / costPer,
+             cashPerMigrant, cash: sroi / D.cashX,
+             breakEven: perMigrant / D.barX, cashBreakEven: cashPerMigrant };
+  }
+  const BAR_CASH = D.barX / D.cashX;                                 // Coefficient Giving's bar in cash terms (~9.5)
+
+  /* ---- Display units: US$ (default, cash-transfer equivalent) or Coefficient Giving $ ---- */
+  const times = v => nf0.format(sig2(v)) + '×';
+  const cg = v => '$CG ' + usd(sig2(v)).slice(1);
+  const UNITS = {
+    usd: { min: 0.1, max: 1000, val: r => r.cash, fmt: perDollar, ticks: [0.1, 1, 10, 100, 1000],
+      tick: (v, c) => v < 1 ? (c ? '$0.1' : '$0.10') : '$' + nf0.format(v),
+      cash: 1, bar: BAR_CASH, aim: [D.aim.lo / D.cashX, D.aim.hi / D.cashX], under: '<$0.10', over: '>$1,000',
+      axis: ['Good done per $1, in cash-transfer dollars', 'Good done per $1 spent, in dollars of cash transfers (log scale)'],
+      cashLabel: ['Cash', 'Giving cash'] },
+    cg: { min: 10, max: 100000, val: r => r.sroi, fmt: times, ticks: [10, 100, 1000, 10000, 100000],
+      tick: (v, c) => c ? (v >= 1000 ? (v / 1000) + 'k' : String(v)) : nf0.format(v) + '×',
+      cash: D.cashX, bar: D.barX, aim: [D.aim.lo, D.aim.hi], under: '<10×', over: '>100,000×',
+      axis: ['Return per $1 ($CG per US$, log scale)', 'Social return per dollar ($CG per US$, log scale)'],
+      cashLabel: ['Cash', 'GiveDirectly cash'] }
+  };
+  const PRESET_RESULTS = Object.fromEntries(D.presets.map(p => [p.id, calc(p)]));
+
+  /* ---- Parameters and slider scales ---- */
+  const PARAMS = [
+    { key: 'origin', group: 'migrant', label: 'Income at home', scale: 'log', min: 300, max: 20000, fmt: usd,
+      tip: 'What the worker would earn a year without migrating (US$, market exchange rates)' },
+    { key: 'wage', group: 'migrant', label: 'Earnings abroad', scale: 'log', min: 3000, max: 150000, fmt: usd,
+      tip: 'Gross annual earnings in the destination (US$)' },
+    { key: 'ppp', group: 'migrant', label: 'Value of a dollar abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: pct,
+      tip: 'Prices are higher abroad, so a dollar spent there buys less than a dollar spent at home. At 40%, a dollar spent in the destination buys what 40 cents buys at home. Applies only to what the worker keeps; money sent home is spent at home prices' },
+    { key: 'remit', group: 'migrant', label: 'Share sent home', scale: 'lin', min: 0, max: 0.85, step: 0.01, fmt: pct,
+      tip: 'Share of gross earnings sent to family at home' },
+    { key: 'years', group: 'migrant', label: 'Years abroad', scale: 'lin', min: 1, max: 40, step: 1, fmt: count,
+      tip: 'Expected years earning in the destination; gains after return are not counted' },
+    { key: 'family', group: 'migrant', label: 'Family sharing remittances', scale: 'lin', min: 0, max: 10, step: 1, fmt: count,
+      tip: 'Family members at home who share the money sent home equally' },
+    { key: 'cost', group: 'grant', label: 'Grant cost', scale: 'log', min: 10000, max: 100000000, fmt: usd,
+      tip: 'Total philanthropic cost (US$). Loans or income-share agreements can be netted off here, or entered below if the money is reused' },
+    { key: 'recycle', group: 'grant', label: 'Cost repaid and reused', scale: 'lin', min: 0, max: 0.9, step: 0.01, fmt: pct,
+      tip: 'Share of the cost that migrants repay (for example through an income-share agreement) and that funds further migrants on the same terms. At 40%, each dollar ends up funding $1.67 of placements' },
+    { key: 'flow', group: 'grant', label: 'Extra migrants a year if it works', scale: 'log', min: 1, max: 1000000, fmt: count,
+      tip: 'New migrants a year who would not otherwise have moved, if the grant succeeds. For a placement programme, the yearly intake' },
+    { key: 'chance', group: 'grant', label: 'Chance it works', scale: 'lin', min: 0.01, max: 1, step: 0.01, fmt: pct,
+      tip: 'Probability the grant achieves that extra migration' },
+    { key: 'credit', group: 'grant', label: 'Years of intake credited', scale: 'lin', min: 1, max: 20, step: 1, fmt: count,
+      tip: 'How many years of new arrivals the grant pays for or can claim. Each migrant counts once; how long they stay is set by Years abroad. One for a single cohort; Coefficient Giving’s default for policy and market-building is five' },
+    { key: 'share', group: 'grant', label: 'Share of credit', scale: 'lin', min: 0.05, max: 1, step: 0.01, fmt: pct,
+      tip: 'Share of the result attributable to this funder rather than others working on the same change' }
+  ];
+  const STEPS = 1000;
+  const toPos = (p, v) => p.scale === 'log'
+    ? Math.round(STEPS * Math.log(v / p.min) / Math.log(p.max / p.min))
+    : v;
+  const fromPos = (p, pos) => p.scale === 'log'
+    ? sig2(p.min * Math.pow(p.max / p.min, pos / STEPS))
+    : Number(pos);
+
+  /* ---- State ---- */
+  const presetValues = id => {
+    const p = PRESETS[id];
+    return Object.fromEntries(['origin', 'wage', 'ppp', 'remit', 'years', 'family', 'famRatio', 'cost', 'recycle', 'flow', 'chance', 'credit', 'share'].map(k => [k, p[k]]));
+  };
+  let state = Object.freeze({ preset: 'infra', unit: 'usd', ...presetValues('infra') });
+  const setState = patch => { state = Object.freeze({ ...state, ...patch }); render(); };
+  const isPristine = () => PARAMS.every(p => state[p.key] === PRESETS[state.preset][p.key]);
+
+  /* ---- Controls ---- */
+  const select = document.getElementById('presetSelect');
+  [...new Set(D.presets.map(p => p.group))].forEach(gName => {
+    const og = element('optgroup', { attributes: { label: gName } });
+    D.presets.filter(p => p.group === gName).forEach(p => og.append(element('option', { text: p.name, attributes: { value: p.id } })));
+    select.append(og);
+  });
+  select.addEventListener('change', () => {
+    setState({ preset: select.value, ...presetValues(select.value) });
+    window.CGDTracking?.engagement('preset', 'scenario', select.value);
+  });
+  document.getElementById('unitToggle').addEventListener('click', e => {
+    const b = e.target.closest('button[data-unit]'); if (!b || b.dataset.unit === state.unit) return;
+    setState({ unit: b.dataset.unit });
+    window.CGDTracking?.engagement('view_control', 'units', b.dataset.unit);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    setState(presetValues(state.preset));
+    window.CGDTracking?.engagement('preset', 'reset', state.preset);
+  });
+
+  const inputs = {};
+  PARAMS.forEach(p => {
+    const id = 'p-' + p.key;
+    const input = element('input', { attributes: {
+      type: 'range', id, min: p.scale === 'log' ? 0 : p.min, max: p.scale === 'log' ? STEPS : p.max,
+      step: p.scale === 'log' ? 1 : p.step } });
+    const out = element('output', { attributes: { for: id } });
+    const label = element('label', { text: p.label, attributes: { for: id, 'data-tip': p.tip } });
+    const box = element('div', { className: 'slider' }, [element('div', { className: 'slider-head' }, [label, out]), input]);
+    input.addEventListener('input', () => setState({ [p.key]: fromPos(p, input.value) }));
+    input.addEventListener('change', () => window.CGDTracking?.engagement('adjust', p.key));
+    inputs[p.key] = { input, out, p };
+    document.getElementById(p.group + 'Sliders').append(box);
+  });
+  const readout = element('div', { className: 'readout' }, [
+    element('span', { text: 'Cost per additional migrant', attributes: { 'data-tip': 'Grant cost divided by the expected number of additional migrants credited to it. Each migrant counts once, however many years they stay' } }),
+    element('b', { attributes: { id: 'costPer' } })
+  ]);
+  document.getElementById('grantSliders').append(readout);
+
+  function syncControls() {
+    select.value = state.preset;
+    document.querySelectorAll('#unitToggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === state.unit)));
+    Object.values(inputs).forEach(({ input, out, p }) => {
+      const v = state[p.key];
+      if (document.activeElement !== input) input.value = toPos(p, v);
+      out.textContent = p.fmt(v);
+      input.setAttribute('aria-valuetext', p.fmt(v));
+    });
+    document.getElementById('resetBtn').disabled = isPristine();
+  }
+
+  /* ---- Tooltip ---- */
+  const tooltip = document.getElementById('tooltip');
+  function showTip(content, x, y) {
+    const host = document.fullscreenElement || document.getElementById('vizRoot');
+    if (tooltip.parentNode !== host) host.append(tooltip);
+    tooltip.replaceChildren(...content);
+    tooltip.hidden = false;
+    const pad = 8, box = tooltip.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    let l = x + 14, t = y + 14;
+    if (l + box.width > vw - pad) l = x - box.width - 14;
+    if (t + box.height > vh - pad) t = y - box.height - 14;
+    tooltip.style.left = Math.max(pad, Math.min(l, vw - box.width - pad)) + 'px';
+    tooltip.style.top = Math.max(pad, Math.min(t, vh - box.height - pad)) + 'px';
+  }
+  let activeRow = null;
+  function hideTip() { tooltip.hidden = true; activeRow?.classList.remove('active'); activeRow = null; }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  document.addEventListener('scroll', hideTip, true);
+  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.row')) hideTip(); });
+
+  function grid(rows) {
+    const g = element('div', { className: 'tooltip-grid' });
+    rows.forEach(([k, v]) => g.append(element('span', { text: k }), element('b', { text: v })));
+    return g;
+  }
+  function tipForResult(title, r) {
+    if (state.unit === 'cg') return [element('strong', { text: title }), grid([
+      ['Return per $1', r.sroi > 0 ? times(r.sroi) : 'No gain'],
+      ['Compared with cash', r.sroi > 0 ? times(r.cash) : 'N/A'],
+      ['Value of one extra migrant', cg(r.perMigrant)],
+      ['Extra income per migrant', usdOut(r.incomePerMigrant)],
+      ['Cost per additional migrant', usdOut(r.costPer)],
+      ['Family income per person', usdOut(r.famIncome)]
+    ])];
+    return [element('strong', { text: title }), grid([
+      ['Good done per $1, as cash', r.cash > 0 ? perDollar(r.cash) : 'No gain'],
+      ['Extra income per $1', r.incomePerDollar > 0 ? perDollar(r.incomePerDollar) : 'None'],
+      ['Extra income per migrant', usdOut(r.incomePerMigrant)],
+      ['One migrant’s gain, as cash', r.cashPerMigrant > 0 ? usdOut(r.cashPerMigrant) : 'N/A'],
+      ['Cost per additional migrant', usdOut(r.costPer)],
+      ['Family income per person', usdOut(r.famIncome)]
+    ])];
+  }
+  const tipForAim = () => [element('strong', { text: 'Migration information platform (AIM, 2024)' }), grid(state.unit === 'cg'
+    ? [['Return per $1', `${times(D.aim.lo)} to ${times(D.aim.hi)}`]]
+    : [['Good done per $1, as cash', `${perDollar(D.aim.lo / D.cashX)} to ${perDollar(D.aim.hi / D.cashX)}`]]
+  ),element('div', { text: 'Mostly from lower recruitment fees, not extra migration.', attributes: { style: 'margin-top:5px;color:var(--cgd-dark-gray)' } })];
+
+  /* ---- Chart: dot ladder on a log scale of cash-equivalent US$ per US$1 ---- */
+  const wrap = document.getElementById('chart');
+  let lastWidth = 0;
+  function draw(width) {
+    lastWidth = width;
+    const compact = width < 520;
+    const you = calc(state);
+    const rows = [
+      { id: 'you', label: 'Your scenario', result: you },
+      ...D.presets.map(p => ({ id: p.id, label: p.short, name: p.name, result: PRESET_RESULTS[p.id] })),
+      { id: 'aim', label: compact ? 'Info platform' : 'Information platform', range: D.aim }
+    ];
+    const rowH = compact ? 28 : 30, gap = 8;
+    const m = { top: 22, right: compact ? 34 : 46, bottom: 36, left: compact ? 92 : 128 };
+    const height = m.top + rows.length * rowH + gap + m.bottom;
+    const pw = width - m.left - m.right;
+    const U = UNITS[state.unit], XMIN = U.min, XMAX = U.max;   // each unit has its own fixed axis
+    const lx = v => Math.log10(Math.min(XMAX, Math.max(XMIN, v)));
+    const x = v => m.left + (lx(v) - Math.log10(XMIN)) / (Math.log10(XMAX) - Math.log10(XMIN)) * pw;
+    const rowY = i => m.top + i * rowH + (i > 0 ? gap : 0) + rowH / 2;
+    const svg = createSvg(wrap, width, height, state.unit === 'cg'
+      ? `Dot chart, log scale, of social return per dollar in Coefficient Giving dollars. Your scenario: ${you.sroi > 0 ? times(you.sroi) : 'no net gain'}, against about ${(Math.round(D.cashX) + "×")} for cash and ${times(D.barX)} for Coefficient Giving’s bar. ` +
+        D.presets.map(p => `${p.name}: ${times(PRESET_RESULTS[p.id].sroi)}`).join('; ') + '.'
+      : `Dot chart, log scale, of how much good each dollar does, measured as the cash transfer that would do as much good. ` +
+        `Your scenario: ${you.cash > 0 ? perDollar(you.cash) : 'no net gain'} per $1, against $1 for giving cash and about ${perDollar(BAR_CASH)} for Coefficient Giving’s bar. ` +
+        D.presets.map(p => `${p.name}: ${perDollar(PRESET_RESULTS[p.id].cash)}`).join('; ') + '.');
+
+    // Above-the-bar zone and axis
+    const plotTop = m.top - 4, plotBottom = height - m.bottom + 4;
+    svg.append(svgEl('rect', { class: 'above', x: x(U.bar), y: plotTop, width: m.left + pw - x(U.bar), height: plotBottom - plotTop }));
+    const axis = svgEl('g', { class: 'axis' });
+    U.ticks.forEach(v => {
+      axis.append(svgEl('line', { class: 'grid-line', x1: x(v), x2: x(v), y1: plotTop, y2: plotBottom }));
+      const t = svgEl('text', { x: x(v), y: plotBottom + 12, 'text-anchor': 'middle', class: 'small-text' });
+      t.textContent = U.tick(v, compact);
+      axis.append(t);
+    });
+    const at = svgEl('text', { class: 'axis-title', x: m.left + pw / 2, y: height - 4, 'text-anchor': 'middle' });
+    at.textContent = U.axis[compact ? 0 : 1];
+    axis.append(at);
+    svg.append(axis);
+
+    // Reference lines: cash to the left of its line, the bar to the right of its line
+    [[U.cash, U.cashLabel[compact ? 0 : 1], 'end', -4], [U.bar, compact ? 'CG bar' : 'Coefficient Giving bar', 'start', 4]].forEach(([v, lab, anchor, dx]) => {
+      svg.append(svgEl('line', { class: 'ref-line', x1: x(v), x2: x(v), y1: plotTop, y2: plotBottom }));
+      const t = svgEl('text', { class: 'ref-label', x: x(v) + dx, y: m.top - 9, 'text-anchor': anchor });
+      t.textContent = lab; svg.append(t);
+    });
+
+    // Separator under "Your scenario"
+    svg.append(svgEl('line', { class: 'row-sep', x1: 0, x2: m.left + pw, y1: m.top + rowH + gap / 2, y2: m.top + rowH + gap / 2 }));
+
+    rows.forEach((row, i) => {
+      const cy = rowY(i);
+      const g = svgEl('g', { class: 'row', tabindex: '0', role: 'button',
+        'aria-label': row.range ? 'Migration information platform, AIM 2024' : `${row.name || row.label}: ${U.val(row.result) > 0 ? U.fmt(U.val(row.result)) + ' per $1' : 'no net gain'}` });
+      g.append(svgEl('rect', { class: 'hit', x: 0, y: cy - rowH / 2, width: width, height: rowH }));
+      const lab = svgEl('text', { class: 'row-label' + (row.id === 'you' ? ' you' : ''), x: 2, y: cy + 4 });
+      lab.textContent = row.label; g.append(lab);
+      let dotX, valText;
+      if (row.range) {
+        const [lo, hi] = U.aim;
+        const x1 = x(lo), x2 = x(hi);
+        g.append(svgEl('rect', { class: 'range-bar', x: x1, y: cy - 4, width: x2 - x1, height: 8, rx: 4 }));
+        dotX = x2; valText = compact ? '' : `${U.fmt(lo)}–${U.fmt(hi)}`;
+      } else {
+        const v = U.val(row.result);
+        dotX = v > 0 ? x(v) : x(XMIN);
+        g.append(svgEl('line', { class: 'stem', x1: x(XMIN), x2: dotX, y1: cy, y2: cy }));
+        const cls = row.id === 'you' ? 'dot you' : 'dot' + (row.id === state.preset ? ' current' : '');
+        g.append(svgEl('circle', { class: cls, cx: dotX, cy, r: row.id === 'you' ? 6.5 : 5 }));
+        valText = v <= 0 ? 'No gain' : v < XMIN ? U.under : v > XMAX ? U.over : U.fmt(v);
+      }
+      svg.append(g);   // in the document before measuring, or getComputedTextLength() returns 0
+      if (valText) {
+        const t = svgEl('text', { class: 'val' + (row.id === 'you' ? ' you' : ''), x: dotX + 9, y: cy + 4 });
+        t.textContent = valText; g.append(t);
+        // Flip to the left of the mark if it would run off the plot
+        if (dotX + 9 + t.getComputedTextLength() > width - 2) { t.setAttribute('x', (row.range ? x(U.aim[0]) : dotX) - 9); t.setAttribute('text-anchor', 'end'); }
+      }
+      const content = () => row.range ? tipForAim() : tipForResult(row.id === 'you' ? 'Your scenario' : row.name, row.result);
+      const show = (cx, cyy) => { if (activeRow !== g) { activeRow?.classList.remove('active'); activeRow = g; g.classList.add('active'); } showTip(content(), cx, cyy); };
+      g.addEventListener('pointermove', e => show(e.clientX, e.clientY));
+      g.addEventListener('pointerdown', e => show(e.clientX, e.clientY));
+      g.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
+      g.addEventListener('focus', () => { const b = svg.getBoundingClientRect(); show(b.left + dotX, b.top + cy); });
+      g.addEventListener('blur', hideTip);
+    });
+  }
+
+  /* ---- Header text derived from state ---- */
+  function renderHeader() {
+    const r = calc(state);
+    const title = document.getElementById('panelTitle');
+    const sub = document.getElementById('panelSub');
+    document.getElementById('costPer').textContent = usdOut(r.costPer);
+    if (!(r.perMigrant > 0)) {
+      title.textContent = 'Under these assumptions, migrating does not raise welfare';
+      sub.textContent = 'What the worker keeps abroad, after remittances and higher prices, is below their income at home, and remittances do not make up the difference.';
+      return;
+    }
+    if (state.unit === 'cg') {
+      const v = r.sroi >= D.barX ? 'above Coefficient Giving’s bar'
+        : r.sroi >= D.cashX ? 'better than cash but below Coefficient Giving’s bar' : 'below cash transfers';
+      title.textContent = `Your scenario returns about ${times(r.sroi)}, ${v}`;
+      sub.textContent = `One additional migrant is worth ${cg(r.perMigrant)}. The grant adds one for every ${usdOut(r.costPer)}; ` +
+        `it beats cash (about ${(Math.round(D.cashX) + "×")}) at up to ${usdOut(r.cashBreakEven)} per migrant and clears the ${times(D.barX)} bar at up to ${usdOut(r.breakEven)}.`;
+      return;
+    }
+    const verdict = r.sroi >= D.barX ? 'clearing Coefficient Giving’s bar'
+      : r.sroi >= D.cashX ? 'better than cash but below Coefficient Giving’s bar' : 'less than giving cash';
+    title.textContent = `Each $1 does as much good as about ${perDollar(r.cash)} given in cash, ${verdict}`;
+    sub.textContent = `Each $1 adds about ${perDollar(r.incomePerDollar)} to the incomes of migrants and their families. ` +
+      `The grant adds one migrant for every ${usdOut(r.costPer)}; it beats cash at up to ${usdOut(r.cashBreakEven)} per migrant and clears the bar at up to ${usdOut(r.breakEven)}.`;
+  }
+
+  /* ---- Notes: one paragraph, source first ---- */
+  const SOURCES = {
+    cgGuide: ['Coefficient Giving’s BOTEC guide', 'https://coefficientgiving.org/research/guide-to-back-of-the-envelope-calculations-for-global-health-and-wellbeing/'],
+    cgBar: ['bar', 'https://coefficientgiving.org/research/cost-effectiveness/'],
+    tmo: ['The Migration Opportunity', 'https://migrationopportunity.substack.com/p/estimating-social-return-on-investment'],
+    cgd: ['CGD (2025)', 'https://www.cgdev.org/blog/distributing-winning-lottery-tickets-circular-migration-programmes-should-target-climate'],
+    aim: ['AIM (2024)', 'https://forum.effectivealtruism.org/posts/kbu4BsQFgdm8CNpa3/facilitating-international-labor-migration-via-a-digital']
+  };
+  function renderNotes() {
+    const link = k => element('a', { text: SOURCES[k][0], attributes: { href: SOURCES[k][1], target: '_blank', rel: 'noopener' } });
+    document.getElementById('notes').replaceChildren(
+      'Source: CGD analysis following ', link('cgGuide'), ', with inputs from programme models by ', link('tmo'),
+      ' and GiveWell, ', link('cgd'), ' and ', link('aim'), '. ',
+      'Extra income is what migrants keep after remittances, adjusted for higher prices abroad, plus what they send home, over their years abroad. ',
+      ...(state.unit === 'cg' ? [
+        'Coefficient Giving dollars value a rise in income at $CG 50,000 × ln(new income ÷ old income) per person per year, so a 10% rise counts the same for anyone; giving cash is about 105× (GiveWell: about $330 doubles a very poor person’s income for a year) and their funding ', link('cgBar'), ' is about 1,000×. '
+      ] : [
+        '“Good done” values that income the way Coefficient Giving and GiveWell do, so a 10% rise counts the same for anyone, and expresses it as the cash transfer to people in extreme poverty that would do as much good (GiveWell puts the cost of doubling one such person’s income for a year at about $330); ',
+        'a dollar of a migrant’s extra income therefore counts for less than a dollar of cash. Coefficient Giving’s funding ', link('cgBar'), ' is about $10 on this scale. '
+      ]),
+      'Family members share remittances equally. Money repaid and reused is assumed to fund further migrants on the same terms. Gains are not discounted and exclude earnings after return and effects on destination economies. ',
+      'Scenarios are illustrative and are not evaluations of any organisation.');
+  }
+
+  let lastUnit = null;
+  function render() {
+    syncControls();
+    if (state.unit !== lastUnit) { lastUnit = state.unit; renderNotes(); }
+    renderHeader();
+    hideTip();
+    draw(lastWidth || Math.max(280, Math.floor(wrap.getBoundingClientRect().width) || 600));
+  }
+
+  document.getElementById('fullscreenBtn').addEventListener('click', () => {
+    const v = document.getElementById('vizRoot');
+    if (document.fullscreenElement === v) document.exitFullscreen(); else v.requestFullscreen?.();
+  });
+
+  window.MIGRATION_BOTEC_CALC = calc;   // exposed for QA hand-checks
+  renderNotes();
+  render();
+  observeInlineSize(wrap, w => draw(w));
+  document.fonts?.ready.then(() => draw(lastWidth || wrap.getBoundingClientRect().width));
+  window.CGD_READY = true;
+})();
+</script>
+<script src="shared/cgd-embed.js?v=20261203g"></script>
+</body>
+</html>
