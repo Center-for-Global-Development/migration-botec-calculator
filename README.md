@@ -2,6 +2,20 @@
 
 Interactive for the CGD blog "What AI Philanthropy Should Fund to Make Labor Mobility Work at Scale" (Dempster and Wendle). One figure: `migration-botec.html`.
 
+**Live figure:** <https://center-for-global-development.github.io/migration-botec-calculator/migration-botec.html>
+· **Live review page:** <https://center-for-global-development.github.io/migration-botec-calculator/preview.html>
+· local: [`migration-botec.html`](migration-botec.html), [`preview.html`](preview.html)
+
+| File | What it is |
+|---|---|
+| `migration-botec.html` | The figure (`data-cgd-interactive-name="migration-botec-calculator"`). |
+| `data/presets.js` | Preset scenarios and constants (cash benchmark, bar, AIM range). |
+| `shared/` | The shared CGD layer, unchanged: `cgd-figure.css`, `cgd-responsive.css`, `chart-core.js`, `dom.js`, `cgd-embed.js`. |
+| `preview.html` | Review page that embeds the figure as cgdev.org does and applies the height it reports. Not for publication. |
+| `qa/verify.py` | QA gate (Python port of `verify.mjs`): headless Chromium at 320/768/1200px. |
+| `.github/workflows/verify.yml` | Runs the QA gate on every push to `main` and on pull requests. |
+| `.nojekyll` | Serves the repo as-is on GitHub Pages. |
+
 **Question.** How much good does a philanthropic dollar spent on migration pathways do, and does it beat giving cash and Coefficient Giving's bar?
 
 **Default state.** Preset "Industry infrastructure" (systems grant), shown in US dollars: each $1 does as much good as about $38 given in cash and adds about $310 to migrants' and families' incomes.
@@ -58,10 +72,20 @@ Inputs live in `data/presets.js`. Systems presets: the Global Workforce Fund BOT
 
 ## Verification (3 Dec 2026)
 
-Rendered in the Claude desktop browser pane at 320, 360, 390, 700 and 1200px: control-overflow audit clean, no SVG text clipped or overlapping, no page overflow, select at 16px on phones with option text fitting, no console errors. Exercised: preset change, slider moves, reset (disabled when pristine), a no-gain state, an off-scale state, tooltip on pointer, Escape. After the US$ switch and units toggle: re-audited at 320 and 700px in both units (clean), unit persists across preset change, notes switch with the unit. After the repayments input (third round): audits clean at 320, 700 and 1200px; Reset restores the student preset's 40%. **Not yet run:** `qa/verify.mjs` (Node not installed on this machine), a check with Sofia Pro loaded, and the production-parent resize/origin test.
+Rendered in the Claude desktop browser pane at 320, 360, 390, 700 and 1200px: control-overflow audit clean, no SVG text clipped or overlapping, no page overflow, select at 16px on phones with option text fitting, no console errors. Exercised: preset change, slider moves, reset (disabled when pristine), a no-gain state, an off-scale state, tooltip on pointer, Escape. After the US$ switch and units toggle: re-audited at 320 and 700px in both units (clean), unit persists across preset change, notes switch with the unit. After the repayments input (third round): audits clean at 320, 700 and 1200px; Reset restores the student preset's 40%. QA gate (`python qa/verify.py migration-botec.html`): pass at 320, 768 and 1200px. `preview.html`: the iframe applies the reported height (1,222px at 800px wide), and `interactive_view` and `interactive_engagement` arrive. **Not yet run:** a check with Sofia Pro loaded, and the production-parent resize/origin test on cgdev.org.
 
 ## Local preview
 
 ```
 python -m http.server 8765 --directory .
+```
+
+Then open `http://localhost:8765/preview.html` to test the iframe contract.
+
+## QA gate
+
+```
+python -m pip install playwright
+python -m playwright install chromium
+python qa/verify.py migration-botec.html
 ```
