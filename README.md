@@ -46,18 +46,18 @@ Outputs are shown to two significant figures. Slider moves on log scales also sn
 |---|---|---|---|---|---|---|
 | Industry infrastructure | 2,114,066 | $536 | 3,946× | $37.6 | $165,200 | $308 |
 | Visa policy advocacy | 2,509,728 | $406 | 6,178× | $58.8 | $219,100 | $539 |
-| Seasonal work, Kenya–UK | 1,442,246 | $667 | 2,163× | $20.6 | $49,788 | $75 |
-| Nurses, Kenya–Germany | 3,564,936 | $1,953 | 1,825× | $17.4 | $335,140 | $172 |
-| Skilled refugees, Uganda–UK | 5,907,455 | $3,480 | 1,698× | $16.2 | $645,830 | $186 |
+| Seasonal work, Kenya–UK | 1,442,246 | $417 | 3,461× | $33.0 | $49,788 | $119 |
+| Nurses, Kenya–Germany | 3,564,936 | $2,170 | 1,643× | $15.6 | $335,140 | $154 |
+| Skilled refugees, Uganda–UK | 5,907,455 | $4,094 | 1,443× | $13.7 | $645,830 | $158 |
 | Single student, Uganda–Germany | 13,167,088 | $24,324 | 541× | $5.2 | $821,752 | $34 |
 
-Rechecked 3 Dec 2026 after the third review round (Python, matched in the browser).
+Rechecked 3 Dec 2026 after the chance changes (seasonal 80%, nurses 90%, refugees 85%) (Python, matched in the browser).
 
 Cross-check: with GWF inputs (family income $1,250) the worker+family value is $CG 2.12m, within 2% of the $CG 2.09m in the Global Workforce Fund BOTEC's Single Worker Impact tab excluding post-return income (the GWF uses 13.85 expected years and deducts a $360 ISA repayment).
 
 ## Preset sources
 
-Inputs live in `data/presets.js`. Systems presets: the Global Workforce Fund BOTEC (The Migration Opportunity), "market infrastructure" and "policy change" pillars, with the fund's 0.8 overlap adjustment folded into share of credit. Policy: GWF values a single win at 100,000 workers a year, with five coalitions each at 5%; shown as 100,000 a year at a 20% chance (reviewer, 3 Dec 2026; GWF's own figures imply about 25,000 a year expected). Destination wage raised to $35,000 for visa routes in the US and UK (reviewer request). Nurses: TMF Velocity SROI, $366k first-cohort grant plus the model's $1.1m follow-on funding to break-even, 100 placed in year 1 growing 20% a year (about 750 over five years of intake). Skilled refugees: TBB UK pathway CEA (net philanthropic cost after loan recovery, so each further cohort costs about the same again; one cohort shown); price ratio 0.42 (Uganda and UK price levels, World Bank). Single student: GiveWell's Malengo BOTEC (Fall 2025, Malengo best guess; job-in-Germany rate as chance of success). Cost repaid and reused 40%: GiveWell's January 2024 best guess expects 0.73 future scholars funded per student, about 0.39 after discounting the next cohort (10 years later) at 6.5% a year; Malengo's Fall 2025 estimate is 1.5 (about 1 discounted), which would make the program self-funding, so the slider stops at 90%. Seasonal: reviewer figures, about £16,000 gross a season ($21,300 at $1.33/£) with 70% (£11,300) sent home; $1m grant (reviewer, 3 Dec 2026) for 3,000 extra placements a year; 50% chance blends direct recruitment (high) and research or policy effort (lower); price ratio 0.40 (Kenya and UK price levels); third-decile Kenyan income. Several of these models are unpublished; the notes name only public sources.
+Inputs live in `data/presets.js`. Systems presets: the Global Workforce Fund BOTEC (The Migration Opportunity), "market infrastructure" and "policy change" pillars, with the fund's 0.8 overlap adjustment folded into share of credit. Policy: GWF values a single win at 100,000 workers a year, with five coalitions each at 5%; shown as 100,000 a year at a 20% chance (reviewer, 3 Dec 2026; GWF's own figures imply about 25,000 a year expected). Destination wage raised to $35,000 for visa routes in the US and UK (reviewer request). Nurses: TMF Velocity SROI, $366k first-cohort grant plus the model's $1.1m follow-on funding to break-even, 100 placed in year 1 growing 20% a year (about 750 over five years of intake), at a 90% chance (author, 3 Dec 2026). Skilled refugees: TBB UK pathway CEA (net philanthropic cost after loan recovery, so each further cohort costs about the same again; one cohort shown), at an 85% chance (author, 3 Dec 2026); price ratio 0.42 (Uganda and UK price levels, World Bank). Single student: GiveWell's Malengo BOTEC (Fall 2025, Malengo best guess; job-in-Germany rate as chance of success). Cost repaid and reused 40%: GiveWell's January 2024 best guess expects 0.73 future scholars funded per student, about 0.39 after discounting the next cohort (10 years later) at 6.5% a year; Malengo's Fall 2025 estimate is 1.5 (about 1 discounted), which would make the program self-funding. Seasonal: reviewer figures, about £16,000 gross a season ($21,300 at $1.33/£) with 70% (£11,300) sent home; $1m grant (reviewer, 3 Dec 2026) for 3,000 extra placements a year at an 80% chance (author, 3 Dec 2026); price ratio 0.40 (Kenya and UK price levels); third-decile Kenyan income. Several of these models are unpublished; the notes name only public sources.
 
 ## Settled design calls
 
@@ -72,7 +72,7 @@ Inputs live in `data/presets.js`. Systems presets: the Global Workforce Fund BOT
 - The chart's axis is fixed at 10× to 100,000× (log); values outside show as `<10×` or `>100,000×` at the edge.
 - Reference rows show each preset at its own default inputs; only "Your scenario" moves.
 - "Years of intake credited" counts years of new arrivals, not years abroad: each migrant is counted once, and their time abroad is in "Years abroad". Raising it only lowers cost per migrant when the grant cost is a fixed sum (systems grants, the nurse program's set-up and follow-on funding); for per-person costs, more cohorts cost proportionally more.
-- "Cost repaid and reused" (0–90%) handles income-share agreements and recycled loans. TBB's cost is already net of loan repayment, so it stays at 0 there.
+- "Cost repaid and reused" (0–100%) handles income-share agreements and recycled loans. TBB's cost is already net of loan repayment, so it stays at 0 there. At 100% (author, 3 Dec 2026) the grant has no net cost: the heading reads "With all costs repaid and reused, the grant pays for itself", the readout shows $0, tooltips say "Unlimited: no net cost", and the dot sits at the right edge labelled "No net cost".
 - Share sent home runs to 85%, the upper end seen in seasonal schemes.
 - Value labels for off-scale or right-edge dots flip to the left of the dot (the label is now measured after it is attached to the page).
 

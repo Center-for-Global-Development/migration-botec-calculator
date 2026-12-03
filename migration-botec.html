@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203j">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203j">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203k">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203k">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
@@ -152,9 +152,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261203j"></script>
-<script src="shared/chart-core.js?v=20261203j"></script>
-<script src="data/presets.js?v=20261203j"></script>
+<script src="shared/dom.js?v=20261203k"></script>
+<script src="shared/chart-core.js?v=20261203k"></script>
+<script src="data/presets.js?v=20261203k"></script>
 <script>
 (() => {
   'use strict';
@@ -245,8 +245,8 @@
       tip: 'Total philanthropic cost (US$). Loans or income-share agreements can be netted off here, or entered as cost repaid and reused if the money funds further migrants' },
     { key: 'chance', group: 'grant', label: 'Chance it works', scale: 'lin', min: 0.01, max: 1, step: 0.01, fmt: pct,
       tip: 'Probability the grant achieves the extra migration below' },
-    { key: 'recycle', group: 'grant', label: 'Cost repaid and reused', scale: 'lin', min: 0, max: 0.9, step: 0.01, fmt: pct,
-      tip: 'Share of the cost that migrants repay (for example through an income-share agreement) and that funds further migrants on the same terms. At 40%, each dollar ends up funding $1.67 of placements' },
+    { key: 'recycle', group: 'grant', label: 'Cost repaid and reused', scale: 'lin', min: 0, max: 1, step: 0.01, fmt: pct,
+      tip: 'Share of the cost that migrants repay (for example through an income-share agreement) and that funds further migrants on the same terms. At 40%, each dollar ends up funding $1.67 of placements; at 100%, the program pays for itself' },
     { key: 'share', group: 'grant', label: 'Share of credit', scale: 'lin', min: 0.05, max: 1, step: 0.01, fmt: pct,
       tip: 'Share of the result attributable to this funder rather than others working on the same change' },
     { key: 'flow', group: 'grant', label: 'Extra migrants a year if it works', scale: 'log', min: 1, max: 1000000, fmt: count,
@@ -356,7 +356,17 @@
     rows.forEach(([k, v]) => g.append(element('span', { text: k }), element('b', { text: v })));
     return g;
   }
+  // Fully repaid (cost repaid and reused at 100%): no net cost, so returns per $1 are unbounded.
+  const repaid = r => r.costPer === 0 && r.perMigrant > 0;
+  const costText = r => repaid(r) ? 'None (fully repaid)' : usdOut(r.costPer);
   function tipForResult(title, r) {
+    if (repaid(r)) return [element('strong', { text: title }), grid([
+      [state.unit === 'cg' ? 'Return per $1' : 'Good done per $1, as cash', 'Unlimited: no net cost'],
+      state.unit === 'cg' ? ['Value of one extra migrant', cg(r.perMigrant)] : ['One migrant’s gain, as cash', usdOut(r.cashPerMigrant)],
+      ['Extra income per migrant', usdOut(r.incomePerMigrant)],
+      ['Cost per additional migrant', costText(r)],
+      ['Family income per person', usdOut(r.famIncome)]
+    ])];
     if (state.unit === 'cg') return [element('strong', { text: title }), grid([
       ['Return per $1', r.sroi > 0 ? times(r.sroi) : 'No gain'],
       ['Compared with cash', r.sroi > 0 ? times(r.cash) : 'N/A'],
@@ -400,10 +410,10 @@
     const x = v => m.left + (lx(v) - Math.log10(XMIN)) / (Math.log10(XMAX) - Math.log10(XMIN)) * pw;
     const rowY = i => m.top + i * rowH + (i > 0 ? gap : 0) + rowH / 2;
     const svg = createSvg(wrap, width, height, state.unit === 'cg'
-      ? `Dot chart, log scale, of social return per dollar in Coefficient Giving dollars. Your scenario: ${you.sroi > 0 ? times(you.sroi) : 'no net gain'}, against about ${(Math.round(D.cashX) + "×")} for cash and ${times(D.barX)} for Coefficient Giving’s bar. ` +
+      ? `Dot chart, log scale, of social return per dollar in Coefficient Giving dollars. Your scenario: ${repaid(you) ? 'no net cost' : you.sroi > 0 ? times(you.sroi) : 'no net gain'}, against about ${(Math.round(D.cashX) + "×")} for cash and ${times(D.barX)} for Coefficient Giving’s bar. ` +
         D.presets.map(p => `${p.name}: ${times(PRESET_RESULTS[p.id].sroi)}`).join('; ') + '.'
       : `Dot chart, log scale, of how much good each dollar does, measured as the cash transfer that would do as much good. ` +
-        `Your scenario: ${you.cash > 0 ? perDollar(you.cash) : 'no net gain'} per $1, against $1 for giving cash and about ${perDollar(BAR_CASH)} for Coefficient Giving’s bar. ` +
+        `Your scenario: ${repaid(you) ? 'no net cost' : you.cash > 0 ? perDollar(you.cash) + ' per $1' : 'no net gain'}, against $1 for giving cash and about ${perDollar(BAR_CASH)} for Coefficient Giving’s bar. ` +
         D.presets.map(p => `${p.name}: ${perDollar(PRESET_RESULTS[p.id].cash)}`).join('; ') + '.');
 
     // Above-the-bar zone and axis
@@ -434,7 +444,7 @@
     rows.forEach((row, i) => {
       const cy = rowY(i);
       const g = svgEl('g', { class: 'row', tabindex: '0', role: 'button',
-        'aria-label': row.range ? 'Migration information platform, AIM 2024' : `${row.name || row.label}: ${U.val(row.result) > 0 ? U.fmt(U.val(row.result)) + ' per $1' : 'no net gain'}` });
+        'aria-label': row.range ? 'Migration information platform, AIM 2024' : `${row.name || row.label}: ${repaid(row.result) ? 'no net cost' : U.val(row.result) > 0 ? U.fmt(U.val(row.result)) + ' per $1' : 'no net gain'}` });
       g.append(svgEl('rect', { class: 'hit', x: 0, y: cy - rowH / 2, width: width, height: rowH }));
       const lab = svgEl('text', { class: 'row-label' + (row.id === 'you' ? ' you' : ''), x: 2, y: cy + 4 });
       lab.textContent = row.label; g.append(lab);
@@ -450,7 +460,7 @@
         g.append(svgEl('line', { class: 'stem', x1: x(XMIN), x2: dotX, y1: cy, y2: cy }));
         const cls = row.id === 'you' ? 'dot you' : 'dot' + (row.id === state.preset ? ' current' : '');
         g.append(svgEl('circle', { class: cls, cx: dotX, cy, r: row.id === 'you' ? 6.5 : 5 }));
-        valText = v <= 0 ? 'No gain' : v < XMIN ? U.under : v > XMAX ? U.over : U.fmt(v);
+        valText = repaid(row.result) ? (compact ? 'Free' : 'No net cost') : v <= 0 ? 'No gain' : v < XMIN ? U.under : v > XMAX ? U.over : U.fmt(v);
       }
       svg.append(g);   // in the document before measuring, or getComputedTextLength() returns 0
       if (valText) {
@@ -474,10 +484,16 @@
     const r = calc(state);
     const title = document.getElementById('panelTitle');
     const sub = document.getElementById('panelSub');
-    document.getElementById('costPer').textContent = usdOut(r.costPer);
+    document.getElementById('costPer').textContent = repaid(r) ? '$0' : usdOut(r.costPer);   // short: the readout shares a line with the heading
     if (!(r.perMigrant > 0)) {
       title.textContent = 'Under these assumptions, migrating does not raise welfare';
       sub.textContent = 'What the worker keeps abroad, after remittances and higher prices, is below their income at home, and remittances do not make up the difference.';
+      return;
+    }
+    if (repaid(r)) {
+      title.textContent = 'With all costs repaid and reused, the grant pays for itself';
+      sub.textContent = (state.unit === 'cg' ? `One additional migrant is worth ${cg(r.perMigrant)}, ` : `One additional migrant adds about ${usdOut(r.incomePerMigrant)} to the incomes of migrants and their families, `) +
+        'at no net cost to the funder, so the return per dollar has no ceiling. In practice, repayments fall short and arrive years later.';
       return;
     }
     if (state.unit === 'cg') {
@@ -540,6 +556,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261203j"></script>
+<script src="shared/cgd-embed.js?v=20261203k"></script>
 </body>
 </html>
