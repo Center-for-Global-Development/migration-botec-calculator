@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261208c">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261208c">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261208d">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261208d">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
@@ -136,7 +136,7 @@
       </div>
     </div>
     <div class="groups">
-      <fieldset class="pgroup"><legend>One additional migrant</legend><div class="sliders" id="migrantSliders"></div></fieldset>
+      <fieldset class="pgroup"><legend>A typical additional migrant</legend><div class="sliders" id="migrantSliders"></div></fieldset>
       <fieldset class="pgroup"><legend>The grant</legend><div class="sliders" id="grantSliders"></div></fieldset>
     </div>
   </div>
@@ -152,9 +152,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261208c"></script>
-<script src="shared/chart-core.js?v=20261208c"></script>
-<script src="data/presets.js?v=20261208c"></script>
+<script src="shared/dom.js?v=20261208d"></script>
+<script src="shared/chart-core.js?v=20261208d"></script>
+<script src="data/presets.js?v=20261208d"></script>
 <script>
 (() => {
   'use strict';
@@ -227,7 +227,7 @@
   /* ---- Parameters and slider scales ---- */
   const PARAMS = [
     // Listed as they read across the wide layout; SLIDER_ORDER below sets the DOM order.
-    // One additional migrant
+    // A typical additional migrant
     { key: 'origin', group: 'migrant', label: 'Income at home', scale: 'log', min: 300, max: 20000, fmt: usd,
       tip: 'What the worker would earn a year without migrating (US$, market exchange rates)' },
     { key: 'remit', group: 'migrant', label: 'Share sent home', scale: 'lin', min: 0, max: 0.85, step: 0.01, fmt: pct,
@@ -498,7 +498,7 @@
     }
     if (repaid(r)) {
       title.textContent = 'With all costs repaid and reused, the grant pays for itself';
-      sub.textContent = (state.unit === 'cg' ? `One additional migrant is worth ${cg(r.perMigrant)}, ` : `One additional migrant adds about ${usdOut(r.incomePerMigrant)} to the incomes of migrants and their families, `) +
+      sub.textContent = (state.unit === 'cg' ? `A typical additional migrant is worth ${cg(r.perMigrant)}, ` : `A typical additional migrant adds about ${usdOut(r.incomePerMigrant)} to the incomes of migrants and their families, `) +
         'at no net cost to the funder, so the return per dollar has no ceiling. In practice, repayments fall short and arrive years later.';
       return;
     }
@@ -506,7 +506,7 @@
       const v = r.sroi >= D.barX ? 'above Coefficient Giving’s bar'
         : r.sroi >= D.cashX ? 'better than cash but below Coefficient Giving’s bar' : 'below cash transfers';
       title.textContent = `Your scenario returns about ${times(r.sroi)}, ${v}`;
-      sub.textContent = `One additional migrant is worth ${cg(r.perMigrant)}. The grant facilitates one migrant for every ${usdOut(r.costPer)}; ` +
+      sub.textContent = `A typical additional migrant is worth ${cg(r.perMigrant)}. The grant facilitates one migrant for every ${usdOut(r.costPer)}; ` +
         `it breaks even with cash (about ${Math.round(D.cashX)}×) at less than ${usdOut(r.cashBreakEven)} in costs per migrant and clears Coefficient Giving’s funding bar (${times(D.barX)}) at up to ${usdOut(r.breakEven)}.`;
       return;
     }
@@ -562,6 +562,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261208c"></script>
+<script src="shared/cgd-embed.js?v=20261208d"></script>
 </body>
 </html>
