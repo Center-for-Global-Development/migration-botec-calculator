@@ -47,10 +47,14 @@ window.MIGRATION_BOTEC = {
     { id: 'refugee', group: 'Placement programs', name: 'Skilled refugees, Uganda–UK', short: 'Skilled refugees',
       origin: 3550, wage: 63000, ppp: 0.42, remit: 0.08, years: 25, family: 4, famRatio: 0.35,
       cost: 348000, recycle: 0, flow: 100, chance: 0.85, credit: 1, share: 1 },
-    // Malengo ISA: GiveWell (Jan 2024 best guess) expects 0.73 future scholars funded per student, about
-    // 0.4 after discounting the next cohort 10 years out at 6.5%. Malengo's Fall 2025 estimate is 1.5 (about 1 discounted).
+    // Malengo's own best guess (Fall 2025), from the Malengo_BOTEC sheet of GiveWell's public workbook (author, 8 Dec 2026):
+    // cost $30,010; 74.3% get a job in Germany; home income $1,503; average income after ISA repayments $44,800,
+    // of which 8% ($3,604) is remitted to 4 households at $511 per person; price ratio 0.4172.
+    // Repaid and reused 89%: Malengo expects 1.52 future scholars per student; its future-cohort total (discounted at 4%,
+    // capped at 100 years) is 9.4 times one cohort's value, equivalent to 1 / (1 - 0.89).
+    // Years abroad stays at 40 (GiveWell); Malengo uses 59.4 working years discounted at 4% (author, 8 Dec 2026).
     { id: 'uni', group: 'Placement programs', name: 'Single student, Uganda–Germany', short: 'One student',
-      origin: 1500, wage: 47500, ppp: 0.42, remit: 0.076, years: 40, family: 4, famRatio: 0.34,
-      cost: 30000, recycle: 0.4, flow: 1, chance: 0.74, credit: 1, share: 1 }
+      origin: 1503, wage: 44800, ppp: 0.4172, remit: 0.08, years: 40, family: 4, famRatio: 0.34,
+      cost: 30010, recycle: 0.89, flow: 1, chance: 0.743, credit: 1, share: 1 }
   ]
 };
