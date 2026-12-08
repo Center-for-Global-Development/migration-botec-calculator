@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261208b">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261208b">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261208c">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261208c">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
@@ -152,9 +152,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261208b"></script>
-<script src="shared/chart-core.js?v=20261208b"></script>
-<script src="data/presets.js?v=20261208b"></script>
+<script src="shared/dom.js?v=20261208c"></script>
+<script src="shared/chart-core.js?v=20261208c"></script>
+<script src="data/presets.js?v=20261208c"></script>
 <script>
 (() => {
   'use strict';
@@ -238,8 +238,12 @@
       tip: 'Gross annual earnings in the destination (US$)' },
     { key: 'family', group: 'migrant', label: 'Family sharing remittances', scale: 'lin', min: 0, max: 10, step: 1, fmt: count,
       tip: 'Family members at home who share the money sent home equally' },
-    { key: 'ppp', group: 'migrant', label: 'Price level at home vs abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: pct,
-      tip: 'Prices at home as a share of prices abroad. At 40%, a dollar spent abroad buys what 40 cents buys at home. Applies only to what the worker keeps; money sent home is spent at home prices' },
+    { key: 'ppp', group: 'migrant', label: 'Buying power of pay abroad', scale: 'lin', min: 0.25, max: 1, step: 0.01, fmt: pct,
+      // Tip follows the slider (set in syncControls): at 60%, a dollar spent abroad buys 60 cents' worth.
+      tip: v => 'What a dollar spent abroad buys, compared with at home. ' + (Math.round(v * 100) >= 100
+        ? 'At 100%, a dollar buys the same abroad as at home. '
+        : `At ${pct(v)}, a dollar spent abroad buys what ${Math.round(v * 100)} cents buys at home, because prices abroad are higher. `) +
+        'Higher means the worker’s pay goes further. Applies only to what the worker keeps; money sent home is spent at home prices' },
     // The grant
     { key: 'cost', group: 'grant', label: 'Grant cost', scale: 'log', min: 10000, max: 100000000, fmt: usd,
       tip: 'Total philanthropic cost (US$). Loans or income-share agreements can be netted off here, or entered as cost repaid and reused if the money funds further migrants' },
@@ -304,11 +308,11 @@
       type: 'range', id, min: p.scale === 'log' ? 0 : p.min, max: p.scale === 'log' ? STEPS : p.max,
       step: p.scale === 'log' ? 1 : p.step } });
     const out = element('output', { attributes: { for: id } });
-    const label = element('label', { text: p.label, attributes: { for: id, 'data-tip': p.tip } });
+    const label = element('label', { text: p.label, attributes: { for: id, 'data-tip': typeof p.tip === 'function' ? p.tip(state[p.key]) : p.tip } });
     const box = element('div', { className: 'slider' }, [element('div', { className: 'slider-head' }, [label, out]), input]);
     input.addEventListener('input', () => setState({ [p.key]: fromPos(p, input.value) }));
     input.addEventListener('change', () => window.CGDTracking?.engagement('adjust', p.key));
-    inputs[p.key] = { input, out, p };
+    inputs[p.key] = { input, out, p, label };
     document.getElementById(p.group + 'Sliders').append(box);
   });
   const readout = element('div', { className: 'readout' }, [
@@ -320,12 +324,13 @@
   function syncControls() {
     select.value = state.preset;
     document.querySelectorAll('#unitToggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === state.unit)));
-    Object.values(inputs).forEach(({ input, out, p }) => {
+    Object.values(inputs).forEach(({ input, out, p, label }) => {
       const v = state[p.key];
       if (document.activeElement !== input) input.value = toPos(p, v);
       const lo = Number(input.min), hi = Number(input.max);
       input.style.setProperty('--fill', (100 * (Number(input.value) - lo) / (hi - lo)) + '%');
       out.textContent = p.fmt(v);
+      if (typeof p.tip === 'function') label.setAttribute('data-tip', p.tip(v));
       input.setAttribute('aria-valuetext', p.fmt(v));
     });
     document.getElementById('resetBtn').disabled = isPristine();
@@ -557,6 +562,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261208b"></script>
+<script src="shared/cgd-embed.js?v=20261208c"></script>
 </body>
 </html>
