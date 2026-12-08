@@ -33,10 +33,11 @@ window.MIGRATION_BOTEC = {
       origin: 3600, wage: 35000, ppp: 0.5, remit: 0.10, years: 14, family: 4, famRatio: 0.35,
       cost: 13000000, recycle: 0, flow: 100000, chance: 0.2, credit: 5, share: 0.32 },
     // Gross pay about £16,000 a season (US$21,300 at $1.33/£), about 70% (£11,300) sent home.
-    // US$1m grant (reviewer); 3,000 a year at an 80% chance (reviewer, 3 Dec 2026).
+    // US$1m grant (reviewer); 3,000 a year at an 80% chance (reviewer, 3 Dec 2026). Half the cost repaid through an
+    // income-share agreement and reused; 50% share of credit, as the scheme already runs (author, 8 Dec 2026).
     { id: 'seasonal', group: 'Placement programs', name: 'Seasonal work, Kenya–UK', short: 'Seasonal work',
       origin: 870, wage: 21300, ppp: 0.40, remit: 0.70, years: 3, family: 4, famRatio: 0.575,
-      cost: 1000000, recycle: 0, flow: 3000, chance: 0.8, credit: 1, share: 1 },
+      cost: 1000000, recycle: 0.5, flow: 3000, chance: 0.8, credit: 1, share: 0.5 },
     // TMF Velocity: US$366k first-cohort grant plus US$1.1m follow-on to break-even; 100 placed in year 1,
     // growing 20% a year, so about 750 over five years of intake; 90% chance (reviewer, 3 Dec 2026).
     { id: 'nurse', group: 'Placement programs', name: 'Nurses, Kenya–Germany', short: 'Nurses',
