@@ -18,7 +18,7 @@ Interactive for the CGD blog "What AI Philanthropy Should Fund to Make Labor Mob
 
 **Question.** How much good does a philanthropic dollar spent on migration pathways do, and does it beat giving cash and Coefficient Giving's bar?
 
-**Default state.** Preset "Industry infrastructure" (systems grant), shown in US dollars: each $1 does as much good as about $38 given in cash and adds about $310 to migrants' and families' incomes.
+**Default state.** Preset "Seasonal work, Kenya–UK" (author, 8 Dec 2026, to match the blog's worked example; set by `DEFAULT_PRESET`), shown in US dollars: each $1 does as much good as about $33 given in cash and adds about $120 to migrants' and families' incomes; one extra worker costs about $420, matches cash below about $14,000 and clears Coefficient Giving's bar below about $1,400.
 
 **Display units (settled 3 Dec 2026).** A "Show results in" toggle switches between:
 - *US dollars* (default, for readers new to Coefficient Giving's framework). Chart axis: good done per $1, as the GiveDirectly cash transfer that would do as much good ($CG value ÷ ~105), fixed at $0.10–$1,000. Coefficient Giving's 1,000× bar is about $9.50 on this scale. The panel also reports extra income per $1: price-adjusted kept earnings minus home income, plus remittances, over years abroad.

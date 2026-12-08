@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Social return on migration pathways</title>
-<link rel="stylesheet" href="shared/cgd-figure.css?v=20261203k">
-<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261203k">
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261208a">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261208a">
 <style>
   /* Control bank: preset row, then two parameter groups. */
   #controls{display:block;padding:9px 10px 10px}
@@ -152,9 +152,9 @@
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 </main>
 
-<script src="shared/dom.js?v=20261203k"></script>
-<script src="shared/chart-core.js?v=20261203k"></script>
-<script src="data/presets.js?v=20261203k"></script>
+<script src="shared/dom.js?v=20261208a"></script>
+<script src="shared/chart-core.js?v=20261208a"></script>
+<script src="data/presets.js?v=20261208a"></script>
 <script>
 (() => {
   'use strict';
@@ -271,7 +271,8 @@
     const p = PRESETS[id];
     return Object.fromEntries(['origin', 'wage', 'ppp', 'remit', 'years', 'family', 'famRatio', 'cost', 'recycle', 'flow', 'chance', 'credit', 'share'].map(k => [k, p[k]]));
   };
-  let state = Object.freeze({ preset: 'infra', unit: 'usd', ...presetValues('infra') });
+  const DEFAULT_PRESET = 'seasonal';   // matches the blog's worked example (author, 8 Dec 2026)
+  let state = Object.freeze({ preset: DEFAULT_PRESET, unit: 'usd', ...presetValues(DEFAULT_PRESET) });
   const setState = patch => { state = Object.freeze({ ...state, ...patch }); render(); };
   const isPristine = () => PARAMS.every(p => state[p.key] === PRESETS[state.preset][p.key]);
 
@@ -556,6 +557,6 @@
   window.CGD_READY = true;
 })();
 </script>
-<script src="shared/cgd-embed.js?v=20261203k"></script>
+<script src="shared/cgd-embed.js?v=20261208a"></script>
 </body>
 </html>
